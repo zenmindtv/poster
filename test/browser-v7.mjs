@@ -1,5 +1,5 @@
 /**
- * Headless check: V7 UI, five layouts, text rotate, fx toggles, PNG export.
+ * Headless check: V7.1 UI, five layouts, sharp easel/CRT photos, PNG export.
  * Run: node test/browser-v7.mjs
  */
 import { spawn } from 'node:child_process';
@@ -111,7 +111,7 @@ try{
   if(!summary.modes[0].startsWith('style:')) throw new Error('style not first: '+summary.modes[0]);
   const v6=['hero','cover','split','stack','type','film','collage','swiss'];
   v6.forEach((id,i)=>{ if(!summary.modes[i+1].startsWith(id+':')) throw new Error('v6 order '+id); });
-  if(!/Poster V7/.test(summary.title)||!/V7/.test(summary.sub)) throw new Error('version label');
+  if(!/Poster V7\.1/.test(summary.title)||!/试用版 V7\.1/.test(summary.sub)) throw new Error('version label '+summary.title+' / '+summary.sub);
 
   async function saveShot(name){
     const url = await ev(`document.fonts.ready.then(()=>{render(); return art.toDataURL('image/png');})`);
@@ -157,21 +157,16 @@ try{
   if(after.text!=='改过的横幅') throw new Error('text edit failed');
   await saveShot('stadium-edited');
 
-  await ev(`document.querySelector('#layoutButtons button[data-layout="easel"]').click()`);
-  const oil1 = await ev(`document.getElementById('fxOil').checked && !document.getElementById('stylePanel').hidden`);
-  if(!oil1) throw new Error('oil panel not shown');
-  await ev(`(()=>{const el=document.getElementById('fxOil'); el.checked=false; el.dispatchEvent(new Event('change',{bubbles:true}));})()`);
-  await saveShot('easel-oil-off');
-  await ev(`(()=>{const el=document.getElementById('fxOil'); el.checked=true; el.dispatchEvent(new Event('change',{bubbles:true})); const a=document.getElementById('fxOilAmt'); a.value='80'; a.dispatchEvent(new Event('input',{bubbles:true}));})()`);
-  await saveShot('easel-oil-on');
-
-  await ev(`document.querySelector('#layoutButtons button[data-layout="crt"]').click()`);
-  const crtShown = await ev(`document.getElementById('fxCrt').checked && !document.getElementById('styleCrtBox').hidden`);
-  if(!crtShown) throw new Error('crt panel not shown');
-  await ev(`(()=>{const el=document.getElementById('fxCrt'); el.checked=false; el.dispatchEvent(new Event('change',{bubbles:true}));})()`);
-  await saveShot('crt-off');
-  await ev(`(()=>{const el=document.getElementById('fxCrt'); el.checked=true; el.dispatchEvent(new Event('change',{bubbles:true}));})()`);
-  await saveShot('crt-on');
+  const fxGone = await ev(`({
+    oil:!!document.getElementById('fxOil'),
+    crt:!!document.getElementById('fxCrt'),
+    scan:!!document.getElementById('fxScan'),
+    panel:!!document.getElementById('stylePanel'),
+    oilWord:document.body.innerText.includes('油画'),
+    pixWord:document.body.innerText.includes('像素')
+  })`);
+  console.log('FX', JSON.stringify(fxGone));
+  if(fxGone.oil||fxGone.crt||fxGone.scan||fxGone.panel||fxGone.oilWord||fxGone.pixWord) throw new Error('effect controls still present');
 
   const doc = await send('DOM.getDocument',{depth:0},sid);
   const q = await send('DOM.querySelector',{nodeId:doc.root.nodeId, selector:'#file'},sid);
@@ -190,6 +185,30 @@ try{
   await saveShot('cd-with-photo');
   for(const id of ['stadium','easel','crt','book']){
     await ev(`document.querySelector('#layoutButtons button[data-layout="${id}"]').click()`);
+    await ev(`document.fonts.ready.then(()=>{render(); return new Promise(r=>requestAnimationFrame(r));})`);
+    if(id==='easel'||id==='crt'){
+      const stats = await ev(`(()=>{
+        const s=state.scenes.style;
+        const img=s.objects.find(o=>o.type==='image');
+        const y=Math.round(img.y+img.h*0.42);
+        const x=Math.round(img.x+img.w*0.22);
+        const data=ctx.getImageData(x,y,160,1).data;
+        let changes=0, run=1, maxRun=1;
+        for(let i=4;i<data.length;i+=4){
+          const diff=Math.abs(data[i]-data[i-4])+Math.abs(data[i+1]-data[i-3])+Math.abs(data[i+2]-data[i-2]);
+          if(diff>0){changes++; run=1;}
+          else {run++; if(run>maxRun) maxRun=run;}
+        }
+        return {layout:s.layout, share:(img.w*img.h)/(s.w*s.h), changes, maxRun, fx:img.styleFx||'', filter:img.filter, pin:!!img.pin, mask:!!(img.mask&&img.mask.w>0)};
+      })()`);
+      console.log('SHARP', JSON.stringify(stats));
+      if(stats.layout!==id) throw new Error('layout mismatch '+id);
+      if(!(stats.share>=0.5)) throw new Error(id+' photo too small '+stats.share);
+      if(stats.fx||stats.filter!=='none') throw new Error(id+' still filtered '+JSON.stringify(stats));
+      if(!stats.pin||!stats.mask) throw new Error(id+' photo is not clipped to the opening');
+      // A shallow 8-bit gradient stays stepwise when scaled. Large oil cells or CRT blocks leave much longer flat runs.
+      if(stats.changes<12 || stats.maxRun>18) throw new Error(id+' photo looks quantized or pixelated '+JSON.stringify(stats));
+    }
     await saveShot('photo-'+id);
   }
   await ev(`document.querySelector('[data-mode="hero"]').click()`);
