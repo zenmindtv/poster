@@ -1,0 +1,167 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const SP = require('../style-poster.js');
+
+const root = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+
+function grabConst(name){
+  const re = new RegExp('const '+name+'=(\\[[\\s\\S]*?\\]);');
+  const m = html.match(re);
+  assert.ok(m, 'missing '+name);
+  return Function('return '+m[1])();
+}
+
+test('V7 copy and style mode is first', ()=>{
+  assert.match(html, /海报设计 · Poster V7/);
+  assert.match(html, /试用版 V7/);
+  assert.match(html, /version:7/);
+  assert.match(html, /style-poster\.js/);
+  const modes = grabConst('modes');
+  assert.equal(modes[0][0], 'style');
+  assert.equal(modes[0][1], '风格海报');
+  assert.deepEqual(modes.slice(1), [
+    ['hero','满版海报'],
+    ['cover','杂志封面'],
+    ['split','左右分栏'],
+    ['stack','上下分屏'],
+    ['type','极简大字'],
+    ['film','胶片记忆'],
+    ['collage','手工拼贴'],
+    ['swiss','瑞士网格']
+  ]);
+});
+
+test('existing V6 layout lists are unchanged', ()=>{
+  assert.deepEqual(grabConst('HERO_LAYOUTS'), [['bottom','底栏标题'],['topbar','顶栏标题'],['leftrail','侧栏竖文'],['center','居中叠字'],['corners','四角错落']]);
+  assert.deepEqual(grabConst('COVER_LAYOUTS'), [['classic','经典封面'],['hsplit','横条分割'],['vsplit','竖栏分割'],['geo','方圆三角'],['ornament','星心点缀']]);
+  assert.deepEqual(grabConst('SPLIT_LAYOUTS'), [['classic','经典分栏'],['circle','圆形裁剪'],['triangle','三角裁剪'],['diag','斜切分栏'],['diamond','菱形裁剪']]);
+  assert.deepEqual(grabConst('STACK_LAYOUTS'), [['classic','上图下文'],['circle','圆形主图'],['triangle','三角主图'],['diag','斜切分屏'],['offset','错位分屏']]);
+  assert.deepEqual(grabConst('TYPE_LAYOUTS'), [['rightpic','右上小图'],['leftpic','左侧小图'],['bottompic','底部横图'],['centertype','居中巨字'],['offset','错位落款']]);
+  assert.deepEqual(grabConst('FILM_LAYOUTS'), [['strip','横条胶片'],['portrait','竖条胶片'],['tworow','双排胶片'],['contact','样片册'],['hero','主格加条']]);
+  assert.deepEqual(grabConst('COLLAGE_LAYOUTS'), [['scatter','散落叠压'],['cluster','主图环绕'],['gridtilt','错落网格'],['cascade','斜向叠放'],['wall','相框墙']]);
+  assert.deepEqual(grabConst('SWISS_LAYOUTS'), [['navybar','左侧色条'],['toprule','顶线网格'],['asymmetric','非对称格'],['blocks','色块网格'],['tight','紧凑网格']]);
+});
+
+test('five style layouts can be built without photos', ()=>{
+  assert.equal(SP.LAYOUTS.length, 5);
+  assert.deepEqual(SP.LAYOUTS.map(l=>l[0]), ['cd','stadium','easel','crt','book']);
+  const ids = {n:0};
+  const uid = ()=>'id'+(ids.n++);
+  SP.LAYOUTS.forEach(([id, name])=>{
+    const scene = SP.build(id, {uid, photoAt:()=>null, seed:()=>1});
+    assert.equal(scene.layout, id, name);
+    assert.ok(scene.objects.length>0);
+    assert.equal(scene.w, SP.SIZES[scene.ratio][0]);
+    assert.equal(scene.h, SP.SIZES[scene.ratio][1]);
+    assert.match(scene.bg, /^#[0-9A-Fa-f]{6}$/);
+    scene.objects.forEach(o=>{
+      assert.ok(['image','text','shape'].includes(o.type));
+      if(o.type==='image' && o.photoId==null) assert.equal(o.photoId, null);
+    });
+  });
+});
+
+test('portrait layouts and centered CD photo with side shots', ()=>{
+  const opt = {uid:()=>Math.random().toString(36).slice(2), photoAt:i=>i===0?'p0':null, seed:()=>3};
+  const cd = SP.build('cd', opt);
+  assert.ok(cd.h>cd.w);
+  const photos = cd.objects.filter(o=>o.type==='image');
+  assert.ok(photos.length>=3, 'main photo plus extra side photos');
+  const main = photos.find(o=>o.role==='主图');
+  assert.ok(main);
+  assert.ok(Math.abs((main.x+main.w/2)-cd.w/2)<cd.w*0.04, 'main photo centered');
+  assert.equal(photos.filter(o=>o.role==='侧图').length, 2);
+  assert.equal(main.photoId, 'p0');
+  assert.equal(photos.find(o=>o.role==='侧图').photoId, null);
+  assert.ok(cd.objects.some(o=>o.type==='text'&&o.role==='主标题'&&/OMNIPOTENT/.test(o.text)));
+  assert.ok(cd.objects.some(o=>o.type==='text'&&o.role==='标记'&&o.text==='PLAY'&&o.plate));
+  ['easel','book','crt'].forEach(id=>{
+    const s = SP.build(id, opt);
+    assert.ok(s.h>s.w, id+' is portrait');
+  });
+  const stadium = SP.build('stadium', opt);
+  assert.ok(stadium.w>stadium.h);
+});
+
+test('stadium banner text can be edited, resized, and rotated', ()=>{
+  const scene = SP.build('stadium', {uid:()=>'t', photoAt:()=>null, seed:()=>1});
+  const banners = scene.objects.filter(o=>o.type==='text'&&o.role==='看台横幅');
+  assert.ok(banners.length>=2);
+  assert.ok(banners.some(t=>t.rot< -3));
+  assert.ok(banners.some(t=>t.rot> 3));
+  const label = scene.objects.find(o=>o.role==='小标签');
+  assert.ok(label);
+  const screen = scene.objects.find(o=>o.role==='大屏');
+  assert.equal(screen.pin, true);
+  assert.ok(screen.mask && screen.mask.w>0 && screen.mask.h>0);
+  const b = banners[0];
+  b.text = '改过的横幅';
+  b.size = Math.min(600, b.size*1.4);
+  b.rot = 22;
+  b.x += 12;
+  assert.equal(b.text, '改过的横幅');
+  assert.equal(b.rot, 22);
+  assert.ok(b.size>=8 && b.size<=600);
+  const c = SP.rotatePoint(0,0,10,0,90);
+  assert.ok(Math.abs(c.x)<1e-6);
+  assert.ok(Math.abs(c.y-10)<1e-6);
+  const back = SP.unrotatePoint(0,0,c.x,c.y,90);
+  assert.ok(Math.abs(back.x-10)<1e-6);
+  assert.ok(Math.abs(back.y)<1e-6);
+});
+
+test('book cover keeps editable type roles and no third-party marks', ()=>{
+  const scene = SP.build('book', {uid:()=>'b', photoAt:()=>null, seed:()=>1});
+  const roles = scene.objects.filter(o=>o.type==='text').map(o=>o.role);
+  ['题记','标题','作者','侧文','署名'].forEach(r=>assert.ok(roles.includes(r), r));
+  const title = scene.objects.find(o=>o.role==='标题');
+  assert.equal(title.writing, 'vertical');
+  const blob = JSON.stringify(scene);
+  assert.equal(/稿定|Nintendo|KODAK|任天堂/i.test(blob), false);
+  const cover = scene.objects.find(o=>o.role==='封面');
+  assert.equal(cover.w, scene.w);
+  assert.equal(cover.h, scene.h);
+  assert.equal(cover.photoId, null);
+});
+
+test('oil and crt toggles do not throw and can switch off', ()=>{
+  const easel = SP.build('easel', {uid:()=>'e', photoAt:()=>null, seed:()=>1});
+  const paint = easel.objects.find(o=>o.styleFx==='oil');
+  assert.ok(paint && paint.pin && paint.mask);
+  assert.equal(SP.resolveFx('oil', easel.fxOil, easel.fxOilAmt).apply, true);
+  assert.equal(SP.resolveFx('oil', false, easel.fxOilAmt).apply, false);
+  assert.equal(SP.resolveFx('oil', true, 0).apply, false);
+  const crt = SP.build('crt', {uid:()=>'c', photoAt:()=>null, seed:()=>1});
+  const screen = crt.objects.find(o=>o.styleFx==='crt');
+  assert.ok(screen && screen.pin && screen.mask);
+  assert.equal(SP.resolveFx('crt', crt.fxCrt, crt.fxCrtAmt).apply, true);
+  assert.equal(SP.resolveFx('crt', false, 80).apply, false);
+  const src = new Uint8ClampedArray(8*8*4);
+  for(let i=0;i<src.length;i+=4){src[i]=i%255;src[i+1]=80;src[i+2]=40;src[i+3]=255;}
+  const oil = SP.quantizeOilBuffer(src, 8, 8, 60);
+  const oilOff = SP.quantizeOilBuffer(src, 8, 8, 0);
+  const pix = SP.pixelateBuffer(src, 8, 8, 50);
+  const pixOff = SP.pixelateBuffer(src, 8, 8, 0);
+  assert.equal(oil.length, src.length);
+  assert.equal(pix.length, src.length);
+  assert.deepEqual(oilOff, src);
+  assert.deepEqual(pixOff, src);
+  assert.equal(SP.quantizeOilBuffer(null, 0, 0, 10).length, 0);
+  assert.equal(SP.applyFxCanvas(null, 'oil', 40, {}), null);
+  const dummy={width:4,height:4};
+  assert.equal(SP.applyFxCanvas(dummy, 'crt', 40, {scan:true}), dummy);
+});
+
+test('export path is still PNG and placeholders are drawn in the page', ()=>{
+  assert.match(html, /toBlob\(blob=>\{if\(!blob\)\{status\('导出失败/);
+  assert.match(html, /'image\/png'/);
+  assert.match(html, /fillText\('照片'/);
+  assert.match(html, /fxOil/);
+  assert.match(html, /fxCrt/);
+  assert.match(html, /textRot/);
+  assert.match(html, /imageRot/);
+});
