@@ -1,6 +1,6 @@
 <!doctype html>
-<!-- 海报设计 Poster V6 · 将来站点计划 poster.zenmind.club；本包仅本地试用，未部署 -->
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>海报设计 · Poster V6</title>
+<!-- 海报设计 Poster V7 · 静态站点，可直接发布到 Cloudflare Pages（poster.zenmind.club） -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>海报设计 · Poster V7</title>
 <style>
 /* base tokens overridden by V5 theme vars below */:root{font-family:Arial,'Microsoft YaHei',sans-serif;color:var(--ui-text,#ece9e2);background:var(--ui-bg,#151719)}*{box-sizing:border-box}html,body{height:100%;margin:0}body{display:flex;flex-direction:column;overflow:hidden;min-height:100vh;max-height:100vh}button,input,select,textarea{font:inherit}button,select,input,textarea{border:1px solid #44484a;border-radius:6px;background:#24282b;color:inherit;padding:9px}button{cursor:pointer}button:hover{background:#383f42}button.active{border-color:#ddbc83;color:#f1d6a5}button:disabled{opacity:.4;cursor:default}.primary{background:#e6c794;color:#202324;font-weight:700}.primary:hover{background:#f3d7ab}header{flex:0 0 auto;height:auto;min-height:76px;border-bottom:1px solid #353a3c;display:flex;align-items:center;justify-content:space-between;padding:15px 24px;gap:14px;flex-wrap:wrap}.brand{font-size:20px;letter-spacing:2px}.brand span{color:#dfbf8b}.sub,.hint{color:#a6adaf;font-size:12px;line-height:1.7}.sub{margin-top:6px}.actions{display:flex;gap:7px;flex-wrap:wrap}.shell{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:220px minmax(350px,1fr) 280px}aside{padding:18px;background:#1c2022;min-width:0;min-height:0;overflow-y:auto;max-height:100%}.left{border-right:1px solid #353a3c}.right{border-left:1px solid #353a3c}h2{font-size:13px;font-weight:500;color:#b5bdbe;margin:0 0 12px}h3{font-size:13px;margin:22px 0 10px}.mode{display:block;width:100%;text-align:left;margin-bottom:6px}.mode span{font-size:11px;color:#929b9d;margin-right:12px}.mode.active{background:#343632}.workspace{padding:18px 24px;min-width:0;min-height:0;overflow-y:auto;display:flex;flex-direction:column}.toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px;flex:0 0 auto}#layoutPicker{flex:0 0 auto;margin-bottom:10px}#layoutPicker .layout-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#layoutPicker button.layout-btn{padding:6px 10px;font-size:12px}.stage{flex:1 1 auto;min-height:200px;display:flex;align-items:center;justify-content:center;background:#101214;border:1px solid #333a3d;border-radius:9px;padding:24px;overflow:hidden;position:sticky;top:0;z-index:1}.canvas-wrap{position:relative;line-height:0;max-width:100%;box-shadow:0 14px 35px #0008}canvas{display:block;max-width:100%;touch-action:none}#overlay{position:absolute;inset:0;width:100%;height:100%;outline:none}#overlay:focus-visible{outline:2px solid #e6c794}.field{display:block;margin:12px 0;font-size:12px;color:#bbc3c4}.field input,.field textarea,.field select{width:100%;margin-top:6px}.field textarea{min-height:92px;resize:vertical}.pair{display:grid;grid-template-columns:1fr 1fr;gap:9px}.pair .field{min-width:0}input[type=color]{height:38px;padding:3px}input[type=range]{padding:0}#photos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;max-height:280px;overflow:auto}.thumb{position:relative;min-width:0;padding:4px}.thumb img{width:100%;height:72px;object-fit:contain;display:block}.thumb small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:10px;margin:5px 0 2px}.thumb.active:after{content:'✓';position:absolute;top:4px;right:5px;color:#ffe0a8;background:#222;padding:2px 4px}.layer{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.notice{font-size:12px;line-height:1.7;color:#d9bf95;margin:12px 0;min-height:21px;flex:0 0 auto}.wide{width:100%}.badge{font-size:11px;color:#d9bf95;border:1px solid #5b503d;padding:5px 8px;border-radius:20px}#cropPreview{width:100%;height:120px;object-fit:contain;margin-top:7px;background:#111;display:block}details{margin-top:15px;font-size:12px}summary{cursor:pointer;color:#c6c8c3}dialog{border:1px solid #666;border-radius:10px;max-width:440px;width:90%;padding:22px}dialog textarea{width:100%;min-height:140px;margin:15px 0}dialog::backdrop{background:#0009}[hidden]{display:none!important}@media(max-width:1100px){.shell{grid-template-columns:180px minmax(320px,1fr) 245px}.workspace{padding:14px}.stage{padding:12px}aside{padding:13px}}@media(max-width:850px){.shell{grid-template-columns:160px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;overflow-y:auto}.right{grid-column:1/-1;border-top:1px solid #353a3c;max-height:none}.workspace{overflow:visible}.stage{min-height:280px;position:sticky;top:0;z-index:2}.right>div{max-width:650px;margin:auto}}@media(max-width:520px){header{padding:14px}.shell{display:block;overflow-y:auto}.left{border-bottom:1px solid #353a3c;max-height:none}#modes{display:grid;grid-template-columns:1fr 1fr;gap:4px}#photos{grid-template-columns:repeat(4,1fr);max-height:200px}.workspace{padding:10px;overflow:visible}.stage{padding:8px;position:sticky;top:0}.brand{font-size:17px}}
 
@@ -77,15 +77,16 @@ dialog{border:1px solid var(--ui-dialog-border);background:var(--ui-panel);color
 .theme-btn{padding:6px 10px;font-size:12px}
 .theme-btn.active{border-color:var(--ui-btn-active-border);color:var(--ui-btn-active-text);background:var(--ui-mode-active)}
 .md-tip{margin:-4px 0 8px;font-size:11px}
+.field input[type=checkbox]{width:auto;margin:0}
 @media(max-width:850px){.right{border-top:1px solid var(--ui-border)}}
 @media(max-width:520px){.left{border-bottom:1px solid var(--ui-border)}}
 
 </style></head><body>
-<header><div><div class="brand">海报设计 <span>Poster</span></div><div class="sub">你的照片，你来决定画面。 · 本地自由编辑器 · 试用版 V6</div></div><div class="actions theme-bar" role="group" aria-label="界面外观"><span class="theme-label">界面</span><button type="button" id="themeLight" class="theme-btn" title="浅色界面">浅色</button><button type="button" id="themeDark" class="theme-btn" title="深色界面">深色</button><button type="button" id="themeSystem" class="theme-btn" title="跟随系统">跟随系统</button></div><div class="actions"><button id="undo" title="Ctrl+Z">撤销</button><button id="redo" title="Ctrl+Shift+Z">重做</button><button id="save">保存项目</button><button id="open">打开项目</button><button id="export" class="primary">导出 PNG</button></div></header>
+<header><div><div class="brand">海报设计 <span>Poster</span></div><div class="sub">你的照片，你来决定画面。 · 本地自由编辑器 · 试用版 V7</div></div><div class="actions theme-bar" role="group" aria-label="界面外观"><span class="theme-label">界面</span><button type="button" id="themeLight" class="theme-btn" title="浅色界面">浅色</button><button type="button" id="themeDark" class="theme-btn" title="深色界面">深色</button><button type="button" id="themeSystem" class="theme-btn" title="跟随系统">跟随系统</button></div><div class="actions"><button id="undo" title="Ctrl+Z">撤销</button><button id="redo" title="Ctrl+Shift+Z">重做</button><button id="save">保存项目</button><button id="open">打开项目</button><button id="export" class="primary">导出 PNG</button></div></header>
 <div class="shell"><aside class="left"><h2>01 / 设计模式</h2><div id="modes"></div><p class="hint">每个模式单独保留编辑。切换不会覆盖已经调整的版面。</p><h3>02 / 照片素材</h3><button class="primary wide" id="uploadBtn">＋ 导入照片</button><input type="file" accept="image/*" multiple id="file" hidden><input type="file" accept=".json,application/json" id="projectFile" hidden><p class="hint">也可拖入 JPG、PNG、WebP。点击素材选择，选中的照片用于重新排版。</p><div class="actions"><button id="selectAll">全选</button><button id="selectNone">取消选择</button></div><div id="photos"></div><p class="hint" id="photoCount">尚未导入照片</p><button class="wide" id="layout">用所选照片重新排版</button><p class="hint">重新排版会重置当前模式；可撤销。默认 Fit 完整显示，不自动裁切人物。</p></aside>
-<main class="workspace"><div class="toolbar"><div><strong id="modeTitle">满版海报</strong> <span class="badge">离线 · 无需 API</span></div><span class="hint" id="sizeLabel"></span></div><div id="layoutPicker" hidden><div class="hint" style="margin-bottom:6px">版式布局（当前模式可选）</div><div class="layout-row" id="layoutButtons"></div></div><div class="stage" id="stage"><div class="canvas-wrap" id="canvasWrap"><canvas id="art" width="1600" height="2000"></canvas><canvas id="overlay" width="1600" height="2000" tabindex="0" aria-label="编辑画布：选择并拖动图片或文字，方向键微调，Delete 删除"></canvas></div></div><div id="status" class="notice" role="status" aria-live="polite"></div><div class="hint">点击选择 · 拖动定位 · 照片右下角缩放 · 裁剪模式拖动照片内部 · 滚轮缩放所选照片 · 双击文字编辑<br>方向键微调，Shift 加速 · Delete 删除 · Ctrl/Cmd + Z 撤销</div></main>
+<main class="workspace"><div class="toolbar"><div><strong id="modeTitle">满版海报</strong> <span class="badge">离线 · 无需 API</span></div><span class="hint" id="sizeLabel"></span></div><div id="layoutPicker" hidden><div class="hint" style="margin-bottom:6px">版式布局（当前模式可选）</div><div class="layout-row" id="layoutButtons"></div></div><div class="stage" id="stage"><div class="canvas-wrap" id="canvasWrap"><canvas id="art" width="1600" height="2000"></canvas><canvas id="overlay" width="1600" height="2000" tabindex="0" aria-label="编辑画布：选择并拖动图片或文字，方向键微调，Delete 删除"></canvas></div></div><div id="status" class="notice" role="status" aria-live="polite"></div><div class="hint">点击选择 · 拖动定位 · 右下角缩放 · 顶部圆点旋转 · 裁剪模式拖动照片内部 · 滚轮缩放所选照片 · 双击文字编辑<br>方向键微调，Shift 加速 · Delete 删除 · Ctrl/Cmd + Z 撤销</div></main>
 <aside class="right"><div><h2>03 / 对象编辑</h2><div class="actions"><button id="addText">＋ 添加文字</button><button id="addImage">＋ 添加图片</button><button id="delete">删除所选</button></div><input type="file" accept="image/*" id="addImageFile" hidden><p class="hint" id="selectionLabel">点击画布或图层选择对象</p><section id="commonPanel" hidden><div class="pair"><label class="field">X 位置<input id="posX" type="number" step="1"></label><label class="field">Y 位置<input id="posY" type="number" step="1"></label></div><div class="actions"><button id="back">下移一层</button><button id="front">上移一层</button></div></section>
-<section id="imagePanel" hidden><h3>照片调整</h3><div class="actions"><button id="moveMode" class="active">移动相框</button><button id="cropMode">平移裁剪</button></div><label class="field">显示方式<select id="fit"><option value="contain">Fit · 完整显示</option><option value="cover">Fill · 填满裁剪</option></select></label><label class="field">外框形状<select id="outerShape"><option value="free">自由（当前比例）</option><option value="square">正方形</option><option value="landscape">长方形（横）· 4:3</option><option value="portrait">长方形（竖）· 3:4</option><option value="circle">圆形</option><option value="diamond">菱形</option></select></label><label class="field">边框样式<select id="photoFrame"></select></label><div class="pair"><label class="field">相框宽度<input type="number" min="40" max="8000" id="frameW"></label><label class="field">相框高度<input type="number" min="40" max="8000" id="frameH"></label></div><label class="field">照片内部缩放 <output id="zoomValue"></output><input type="range" min="1" max="5" step="0.01" id="zoom"></label><div class="pair"><label class="field">裁剪 X（%）<input type="number" min="-100" max="100" id="panX"></label><label class="field">裁剪 Y（%）<input type="number" min="-100" max="100" id="panY"></label></div><button class="wide" id="resetImage">重置裁剪 / 滤镜 / 叠色</button><label class="field">替换为素材<select id="replacePhoto"></select></label><details open><summary>原图与可见区域</summary><canvas id="cropPreview" width="480" height="240"></canvas><p class="hint">金色框是当前可见范围。Fit + 1× 完整显示原图；Fill 会裁去部分边缘。</p></details>
+<section id="imagePanel" hidden><h3>照片调整</h3><div class="actions"><button id="moveMode" class="active">移动相框</button><button id="cropMode">平移裁剪</button></div><label class="field">显示方式<select id="fit"><option value="contain">Fit · 完整显示</option><option value="cover">Fill · 填满裁剪</option></select></label><label class="field">外框形状<select id="outerShape"><option value="free">自由（当前比例）</option><option value="square">正方形</option><option value="landscape">长方形（横）· 4:3</option><option value="portrait">长方形（竖）· 3:4</option><option value="circle">圆形</option><option value="diamond">菱形</option></select></label><label class="field">边框样式<select id="photoFrame"></select></label><div class="pair"><label class="field">相框宽度<input type="number" min="40" max="8000" id="frameW"></label><label class="field">相框高度<input type="number" min="40" max="8000" id="frameH"></label></div><label class="field">旋转角度（度）<input id="imageRot" type="number" min="-180" max="180" step="1" value="0"></label><label class="field">照片内部缩放 <output id="zoomValue"></output><input type="range" min="1" max="5" step="0.01" id="zoom"></label><div class="pair"><label class="field">裁剪 X（%）<input type="number" min="-100" max="100" id="panX"></label><label class="field">裁剪 Y（%）<input type="number" min="-100" max="100" id="panY"></label></div><button class="wide" id="resetImage">重置裁剪 / 滤镜 / 叠色</button><label class="field">替换为素材<select id="replacePhoto"></select></label><details open><summary>原图与可见区域</summary><canvas id="cropPreview" width="480" height="240"></canvas><p class="hint">金色框是当前可见范围。Fit + 1× 完整显示原图；Fill 会裁去部分边缘。</p></details>
 <label class="field">滤镜<select id="photoFilter">
 <option value="none">原图</option>
 <option value="bw">黑白</option>
@@ -121,16 +122,17 @@ dialog{border:1px solid var(--ui-dialog-border);background:var(--ui-panel);color
 <option value="Pen Caveat">Caveat 手写</option>
 <option value="V3 ZCOOLKuaiLe">活泼圆体</option>
 <option value="V3 ZCOOLXiaoWei">文艺小宋</option>
-</select></label><div class="pair"><label class="field">字号（px）<input id="fontSize" type="number" min="8" max="600"></label><label class="field">粗细<select id="fontWeight"><option value="400">常规</option><option value="600">半粗</option><option value="700">粗体</option><option value="900">特粗</option></select></label></div><div class="pair"><label class="field">文字颜色<input type="color" id="textColor"></label><label class="field">十六进制色值<input id="colorHex" required pattern="#[0-9a-fA-F]{6}" maxlength="7"></label></div><label class="field">对齐<select id="textAlign"><option value="left">左对齐</option><option value="center">居中</option><option value="right">右对齐</option></select></label><label class="field">文字框宽度（自动换行）<input id="textWidth" type="number" min="40" max="8000"></label></section>
-<h3>图层 · 上方＝最前（可点选被挡住的内容）</h3><div id="layers"></div><h3>画布设置</h3><label class="field">作品比例<select id="ratio"><option value="4:5">竖版 4:5</option><option value="1:1">正方形 1:1</option><option value="16:9">横版 16:9</option><option value="3:4">竖版 3:4</option><option value="9:16">手机竖屏 9:16</option><option value="A4">A4 竖版</option></select></label><label class="field">背景色<input id="background" type="color" value="#111115"></label><p class="hint">照片不上传。请用“保存项目”保留图片与编辑，关闭页面前记得保存。PNG 为当前画布原尺寸，不含选框。</p></div></aside></div>
+</select></label><div class="pair"><label class="field">字号（px）<input id="fontSize" type="number" min="8" max="600"></label><label class="field">粗细<select id="fontWeight"><option value="400">常规</option><option value="600">半粗</option><option value="700">粗体</option><option value="900">特粗</option></select></label></div><div class="pair"><label class="field">文字颜色<input type="color" id="textColor"></label><label class="field">十六进制色值<input id="colorHex" required pattern="#[0-9a-fA-F]{6}" maxlength="7"></label></div><label class="field">对齐<select id="textAlign"><option value="left">左对齐</option><option value="center">居中</option><option value="right">右对齐</option></select></label><label class="field">文字框宽度（自动换行）<input id="textWidth" type="number" min="40" max="8000"></label><label class="field">旋转角度（度）<input id="textRot" type="number" min="-180" max="180" step="1" value="0"></label></section>
+<section id="stylePanel" hidden><h3>风格效果</h3><div id="styleOilBox" hidden><label class="field"><span style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="fxOil"> 油画笔触</span></label><label class="field">笔触强度 <output id="fxOilValue">34</output><input type="range" min="0" max="100" step="1" id="fxOilAmt" value="34"></label><p class="hint">轻量色块近似，不是真正油画。关掉后画布上仍是原图，也可先在外部处理好再导入。</p></div><div id="styleCrtBox" hidden><label class="field"><span style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="fxCrt"> 屏幕像素化</span></label><label class="field">像素化强度 <output id="fxCrtValue">48</output><input type="range" min="0" max="100" step="1" id="fxCrtAmt" value="48"></label><label class="field"><span style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="fxScan" checked> 扫描线（淡）</span></label><p class="hint">关掉后屏幕显示原图。若已在外部做好复古效果，请关闭。</p></div></section><h3>图层 · 上方＝最前（可点选被挡住的内容）</h3><div id="layers"></div><h3>画布设置</h3><label class="field">作品比例<select id="ratio"><option value="4:5">竖版 4:5</option><option value="1:1">正方形 1:1</option><option value="16:9">横版 16:9</option><option value="3:4">竖版 3:4</option><option value="9:16">手机竖屏 9:16</option><option value="A4">A4 竖版</option></select></label><label class="field">背景色<input id="background" type="color" value="#111115"></label><p class="hint">照片不上传。请用“保存项目”保留图片与编辑，关闭页面前记得保存。PNG 为当前画布原尺寸，不含选框。</p></div></aside></div>
 <dialog id="textDialog"><form method="dialog"><strong>编辑文字</strong><textarea id="dialogText" aria-label="文字内容"></textarea><div class="actions"><button value="cancel">取消</button><button value="ok" class="primary">应用</button></div></form></dialog>
 
 <script src="photo-frames.js"></script>
 <script src="card-md.js"></script>
+<script src="style-poster.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),art=$('art'),ctx=art.getContext('2d'),overlay=$('overlay'),oc=overlay.getContext('2d');
-const modes=[['hero','满版海报'],['cover','杂志封面'],['split','左右分栏'],['stack','上下分屏'],['type','极简大字'],['film','胶片记忆'],['collage','手工拼贴'],['swiss','瑞士网格']];
+const modes=[['style','风格海报'],['hero','满版海报'],['cover','杂志封面'],['split','左右分栏'],['stack','上下分屏'],['type','极简大字'],['film','胶片记忆'],['collage','手工拼贴'],['swiss','瑞士网格']];
 const sizes={'4:5':[1600,2000],'1:1':[1800,1800],'16:9':[1920,1080],'3:4':[1500,2000],'9:16':[1080,1920],A4:[1654,2339]};
 const FONT_OK=['V3 NotoSerifSC','V3 NotoSansSC','V3 LXGWWenKai','Pen LongCang','Pen Yozai','Pen Xiaolai','Pen Caveat','V3 ZCOOLKuaiLe','V3 ZCOOLXiaoWei'];
 const FONT_FALLBACK='"PingFang SC","Microsoft YaHei",sans-serif';
@@ -144,12 +146,13 @@ const SPLIT_LAYOUTS=[['classic','经典分栏'],['circle','圆形裁剪'],['tria
 const STACK_LAYOUTS=[['classic','上图下文'],['circle','圆形主图'],['triangle','三角主图'],['diag','斜切分屏'],['offset','错位分屏']];
 const TYPE_LAYOUTS=[['rightpic','右上小图'],['leftpic','左侧小图'],['bottompic','底部横图'],['centertype','居中巨字'],['offset','错位落款']];
 const SWISS_LAYOUTS=[['navybar','左侧色条'],['toprule','顶线网格'],['asymmetric','非对称格'],['blocks','色块网格'],['tight','紧凑网格']];
+const STYLE_LAYOUTS=(typeof StylePoster!=='undefined'&&StylePoster.LAYOUTS)?StylePoster.LAYOUTS:[['cd','CD风格'],['stadium','体育场风格'],['easel','画板风格'],['crt','千禧风'],['book','书籍封面风格']];
 const SHAPE_OK=['rect','circle','triangle','star','heart'];
 const CLIP_OK=['rect','none','circle','triangle','diamond','diag'];
 const FRAME_KEYS=(typeof PhotoFrames!=='undefined'&&PhotoFrames.KEYS)?PhotoFrames.KEYS:['none','white','polaroid','shadow','round','curl','torn','film'];
 function frameOk(f){return FRAME_KEYS.indexOf(f)>=0?f:'none'}
 function newSeed(){return (Math.random()*1e9)|0}
-let state={version:6,mode:'hero',photos:[],chosen:[],scenes:{}},selectedId=null,interaction='move',drag=null,undoStack=[],redoStack=[],dirty=false,loading=false;
+let state={version:7,mode:'style',photos:[],chosen:[],scenes:{}},selectedId=null,interaction='move',drag=null,undoStack=[],redoStack=[],dirty=false,loading=false;
 const imageCache=new Map(); const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2); const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const scene=()=>state.scenes[state.mode]; const selected=()=>scene().objects.find(o=>o.id===selectedId); const photo=id=>state.photos.find(p=>p.id===id);
 const snapshot=()=>JSON.stringify(state); function remember(){undoStack.push(snapshot());if(undoStack.length>40)undoStack.shift();redoStack=[];dirty=true;historyButtons()}
@@ -344,6 +347,13 @@ function photoObject(id,x,y,w,h,role='照片',extra){
   return Object.assign({id:uid(),type:'image',role,photoId:id,x,y,w,h,fit:'cover',zoom:1,panX:0,panY:0,filter:'none',filterAmount:100,blend:'source-over',tint:null,rot:0,frame:'none',seed:newSeed()},extra||{})}
 function ph(i){const ids=state.chosen.filter(id=>photo(id));return ids[i]||null}
 function makeScene(mode,ratio='4:5',bg,layout){
+  if(mode==='style'){
+    const list=STYLE_LAYOUTS;
+    const used=(layout&&list.some(l=>l[0]===layout))?layout:list[0][0];
+    if(typeof StylePoster!=='undefined'&&StylePoster.build) return StylePoster.build(used,{uid,photoAt:ph,bg:bg,seed:newSeed});
+    const [sw,sh]=sizes['4:5'];
+    return {ratio:'4:5',w:sw,h:sh,bg:bg||'#8A8442',layout:'cd',objects:[textObject('风格海报',80,80,600,64,'#16140f',900,'V3 NotoSansSC','left','主标题')],fxOil:false,fxCrt:false,fxScan:false,fxOilAmt:58,fxCrtAmt:36};
+  }
   const [W,H]=sizes[ratio],land=W>=H,p=Math.round(W*.055),objs=[];
   const T=(text,x,y,w,size,role,opt)=>objs.push(textObject(text,x,y,w,size,(opt&&opt.color)||'#f4efe9',(opt&&opt.weight)||700,(opt&&opt.font)||'V3 NotoSerifSC',(opt&&opt.align)||'left',role));
   const P=(idx,x,y,w,h,role,extra)=>{const id=ph(idx);objs.push(photoObject(id,x,y,w,h,role||('照片'+(idx+1)),extra));};
@@ -695,7 +705,14 @@ function font(o){return `${o.weight} ${o.size}px "${o.font}", ${FONT_FALLBACK}`}
 function lines(o,c=ctx){c.font=font(o);const out=[];for(const para of String(o.text||'').split('\n')){let line='';for(const char of para){if(line&&c.measureText(line+char).width>o.w){out.push(line);line=char}else line+=char}out.push(line)}return out}
 function bounds(o){
   if(o.type==='shape')return{x:o.x,y:o.y,w:o.w,h:o.h};
-  if(o.type==='text')return{x:o.x,y:o.y,w:o.w,h:textBlockHeight(o)};
+  if(o.type==='text'){
+    const k=(typeof o.condense==='number'&&o.condense>0)?o.condense:1;
+    if(o.writing==='vertical'){
+      const n=Math.max(1,Array.from(String(o.text||'').replace(/\n/g,'')).length);
+      return {x:o.x,y:o.y,w:Math.max(o.size*1.25,12)*k,h:n*o.size*1.18};
+    }
+    return {x:o.x,y:o.y,w:o.w*k,h:textBlockHeight(o)};
+  }
   const fr=frameOk(o.frame);
   if(typeof PhotoFrames!=='undefined'&&fr!=='none'){
     const b=PhotoFrames.box(fr,o.w,o.h,o.bw),oh=PhotoFrames.overhang(fr,o.w,o.h);
@@ -760,8 +777,8 @@ function preparePhotoCanvas(o){
   const g=imageGeometry(o);
   c.save();c.beginPath();c.rect(0,0,w,h);c.clip();
   if(!g){
-    c.fillStyle='rgba(120,120,120,.35)';c.fillRect(0,0,w,h);
-    c.fillStyle='rgba(240,235,225,.7)';c.font='400 '+Math.min(w,h)*.08+'px '+FONT_FALLBACK;c.textAlign='center';c.textBaseline='middle';c.fillText('照片',w/2,h/2);
+    c.fillStyle='#d5d0c6';c.fillRect(0,0,w,h);
+    c.fillStyle='rgba(70,58,46,.72)';c.font='400 '+Math.min(w,h)*.08+'px '+FONT_FALLBACK;c.textAlign='center';c.textBaseline='middle';c.fillText('照片',w/2,h/2);
   }else{
     c.filter=filterCss(o.filter,o.filterAmount);
     c.drawImage(g.img,g.x-o.x,g.y-o.y,g.w,g.h);
@@ -774,17 +791,50 @@ function preparePhotoCanvas(o){
   try{Object.defineProperty(off,'complete',{value:true,configurable:true});Object.defineProperty(off,'naturalWidth',{value:w,configurable:true});Object.defineProperty(off,'naturalHeight',{value:h,configurable:true})}catch(err){}
   return off;
 }
+const fxCache=new Map();
+function styleFxAmount(o){
+  if(!o||!o.styleFx||typeof StylePoster==='undefined'||!StylePoster.resolveFx)return null;
+  const s=scene(); if(!s)return null;
+  const enabled=o.styleFx==='oil'?s.fxOil!==false:o.styleFx==='crt'?s.fxCrt!==false:false;
+  const amt=o.styleFx==='oil'?(s.fxOilAmt==null?34:+s.fxOilAmt):(s.fxCrtAmt==null?48:+s.fxCrtAmt);
+  const fx=StylePoster.resolveFx(o.styleFx,enabled,amt);
+  return fx.apply?fx:null;
+}
+function styledBitmap(o){
+  const fx=styleFxAmount(o); if(!fx)return null;
+  const g=imageGeometry(o); if(!g)return null;
+  const scan=scene().fxScan!==false;
+  const key=[o.id,o.photoId,Math.round(o.w),Math.round(o.h),o.zoom,o.panX,o.panY,o.fit,o.filter,o.filterAmount,o.tint||'',fx.kind,fx.amount,scan].join('|');
+  const hit=fxCache.get(key); if(hit)return hit;
+  const base=preparePhotoCanvas(o);
+  const out=StylePoster.applyFxCanvas(base,fx.kind,fx.amount,{scan:scan})||base;
+  fxCache.set(key,out);
+  if(fxCache.size>12)fxCache.delete(fxCache.keys().next().value);
+  return out;
+}
 function drawImageObject(c,o){
   const fr=frameOk(o.frame);
   const hasFrames=typeof PhotoFrames!=='undefined'&&typeof PhotoFrames.drawFramed==='function';
   const clipRaw=o.clip, clip=(clipRaw&&clipRaw!=='none'&&clipRaw!=='rect')?clipOk(clipRaw):null;
   c.save();
+  if(o.mask&&Number.isFinite(o.mask.x)&&Number.isFinite(o.mask.y)&&Number.isFinite(o.mask.w)&&Number.isFinite(o.mask.h)&&o.mask.w>0&&o.mask.h>0){
+    c.beginPath();c.rect(o.mask.x,o.mask.y,o.mask.w,o.mask.h);c.clip();
+  }
   if(o.rot){const cx=o.x+o.w/2,cy=o.y+o.h/2;c.translate(cx,cy);c.rotate(o.rot*Math.PI/180);c.translate(-cx,-cy)}
   if(clip){shapePath(c,clip,o.x,o.y,o.w,o.h);c.clip()}
   if(!hasFrames||fr==='none'){
     const g=imageGeometry(o);
     if(!clip){c.beginPath();c.rect(o.x,o.y,o.w,o.h);c.clip()}
-    if(!g){c.fillStyle='rgba(120,120,120,.35)';c.fillRect(o.x,o.y,o.w,o.h);c.fillStyle='rgba(240,235,225,.7)';c.font='400 '+Math.min(o.w,o.h)*.08+'px '+FONT_FALLBACK;c.textAlign='center';c.textBaseline='middle';c.fillText('照片',o.x+o.w/2,o.y+o.h/2);c.restore();return}
+    if(!g){c.fillStyle='#d5d0c6';c.fillRect(o.x,o.y,o.w,o.h);c.fillStyle='rgba(70,58,46,.72)';c.font='400 '+Math.min(o.w,o.h)*.08+'px '+FONT_FALLBACK;c.textAlign='center';c.textBaseline='middle';c.fillText('照片',o.x+o.w/2,o.y+o.h/2);c.restore();return}
+    const fxBmp=styledBitmap(o);
+    if(fxBmp){
+      const blend=BLENDS.includes(o.blend)?o.blend:'source-over';
+      c.globalCompositeOperation=blend;
+      c.drawImage(fxBmp,o.x,o.y,o.w,o.h);
+      c.globalCompositeOperation='source-over';
+      c.restore();
+      return;
+    }
     const blend=BLENDS.includes(o.blend)?o.blend:'source-over';
     c.filter=filterCss(o.filter,o.filterAmount);
     c.globalCompositeOperation=blend;
@@ -800,7 +850,7 @@ function drawImageObject(c,o){
     c.restore();
     return;
   }
-  const off=preparePhotoCanvas(o);
+  const off=styledBitmap(o)||preparePhotoCanvas(o);
   c.translate(o.x+o.w/2,o.y+o.h/2);
   PhotoFrames.drawFramed(c,{w:o.w,h:o.h,frame:fr,seed:Number.isFinite(o.seed)?o.seed:1,bw:o.bw,img:off,SC:1,tape:true});
   c.restore();
@@ -830,29 +880,52 @@ function paintOrder(objects){
   }
   return accents.concat(base).concat(images).concat(overlays).concat(texts);
 }
+function drawVerticalText(c,o){
+  const chars=Array.from(String(o.text||'').replace(/\n/g,''));
+  c.font=font(o);c.fillStyle=o.color;c.textAlign='center';c.textBaseline='top';
+  const x=o.x+o.size*0.62;
+  chars.forEach((ch,i)=>c.fillText(ch,x,o.y+i*o.size*1.18));
+}
+function drawTextObject(c,o){
+  c.save();
+  if(o.rot){const b=bounds(o),cx=b.x+b.w/2,cy=b.y+b.h/2;c.translate(cx,cy);c.rotate(o.rot*Math.PI/180);c.translate(-cx,-cy)}
+  if(o.plate&&/^#[0-9a-fA-F]{6}$/.test(o.plate)){
+    const b=bounds(o),pad=Math.max(8,o.size*0.42);
+    c.fillStyle=o.plate;
+    c.fillRect(b.x-pad,b.y-pad*0.45,b.w+pad*2,b.h+pad*0.9);
+  }
+  const k=(typeof o.condense==='number'&&o.condense>0&&o.condense!==1)?o.condense:1;
+  if(k!==1){c.translate(o.x,o.y);c.scale(k,1);c.translate(-o.x,-o.y)}
+  if(o.writing==='vertical'){drawVerticalText(c,o);c.restore();return}
+  if(typeof CardMd!=='undefined'&&CardMd&&CardMd.drawRow){
+    const face=mdFont(o),rows=textLinesMd(o,c);
+    const ax=o.x+(o.align==='center'?o.w/2:o.align==='right'?o.w:0);
+    let y=o.y;rows.forEach(function(row){CardMd.drawRow(c,row,ax,y,o.align||'left',o.color,o.color,face);y+=row.lh});
+  }else{
+    c.font=font(o);c.fillStyle=o.color;c.textAlign=o.align;c.textBaseline='top';
+    const x=o.x+(o.align==='center'?o.w/2:o.align==='right'?o.w:0);
+    lines(o,c).forEach((line,i)=>c.fillText(line,x,o.y+i*o.size*1.25));
+  }
+  c.restore();
+}
 function paint(c){
   const s=scene();c.fillStyle=s.bg;c.fillRect(0,0,s.w,s.h);
-  for(const o of paintOrder(s.objects)){
+  const style=state.mode==='style'&&typeof StylePoster!=='undefined';
+  if(style) StylePoster.drawBackdrop(c,s);
+  const ordered=paintOrder(s.objects);
+  for(const o of ordered){
+    if(o.type==='text')continue;
     c.save();
     if(o.type==='shape')drawShapeObject(c,o);
     else if(o.type==='image')drawImageObject(c,o);
-    else{
-      if(typeof CardMd!=='undefined'&&CardMd&&CardMd.drawRow){
-        const face=mdFont(o),rows=textLinesMd(o,c);
-        const ax=o.x+(o.align==='center'?o.w/2:o.align==='right'?o.w:0);
-        let y=o.y;rows.forEach(function(row){CardMd.drawRow(c,row,ax,y,o.align||'left',o.color,o.color,face);y+=row.lh});
-      }else{
-        c.font=font(o);c.fillStyle=o.color;c.textAlign=o.align;c.textBaseline='top';
-        const x=o.x+(o.align==='center'?o.w/2:o.align==='right'?o.w:0);
-        lines(o,c).forEach((line,i)=>c.fillText(line,x,o.y+i*o.size*1.25));
-      }
-    }
     c.restore();
   }
+  if(style) StylePoster.drawForeground(c,s);
+  for(const o of ordered){if(o.type==='text')drawTextObject(c,o)}
 }
 function render(){const s=scene();if(!s)return;if(art.width!==s.w||art.height!==s.h){art.width=overlay.width=s.w;art.height=overlay.height=s.h}paint(ctx);drawSelection();fitDisplay();$('sizeLabel').textContent=`${s.w} × ${s.h} px`;drawCropPreview()}
 function fitDisplay(){const s=scene(),st=$('stage'),available=Math.max(80,(st.clientWidth||400)-50),maxHeight=Math.max(180,(st.clientHeight||400)-40),scale=Math.min(available/s.w,maxHeight/s.h,1);$('canvasWrap').style.width=Math.max(1,s.w*scale)+'px';art.style.width='100%';art.style.height='auto'}
-function drawSelection(){oc.clearRect(0,0,overlay.width,overlay.height);const o=selected();if(!o||o.type==='shape')return;const b=bounds(o),scale=art.width/Math.max(1,art.getBoundingClientRect().width),lw=2*scale;oc.save();if(o.rot){const cx=b.x+b.w/2,cy=b.y+b.h/2;oc.translate(cx,cy);oc.rotate(o.rot*Math.PI/180);oc.translate(-cx,-cy)}oc.strokeStyle='#f4cf8e';oc.lineWidth=lw;oc.setLineDash(interaction==='crop'&&o.type==='image'?[8*scale,5*scale]:[]);oc.strokeRect(b.x,b.y,b.w,b.h);oc.setLineDash([]);if(o.type==='image'&&interaction==='move'){const t=12*scale;oc.fillStyle='#f4cf8e';oc.fillRect(b.x+b.w-t,b.y+b.h-t,t,t)}oc.restore()}
+function drawSelection(){oc.clearRect(0,0,overlay.width,overlay.height);const o=selected();if(!o||o.type==='shape')return;const b=bounds(o),scale=art.width/Math.max(1,overlay.getBoundingClientRect().width||art.width),lw=2*scale;oc.save();if(o.rot){const cx=b.x+b.w/2,cy=b.y+b.h/2;oc.translate(cx,cy);oc.rotate(o.rot*Math.PI/180);oc.translate(-cx,-cy)}oc.strokeStyle='#f4cf8e';oc.lineWidth=lw;oc.setLineDash(interaction==='crop'&&o.type==='image'?[8*scale,5*scale]:[]);oc.strokeRect(b.x,b.y,b.w,b.h);oc.setLineDash([]);const canResize=(o.type==='text'||(o.type==='image'&&!o.pin))&&interaction!=='crop';if(canResize){const t=12*scale;oc.fillStyle='#f4cf8e';oc.fillRect(b.x+b.w-t,b.y+b.h-t,t,t)}if(o.type==='text'||o.type==='image'){const r=7*scale;oc.beginPath();oc.moveTo(b.x+b.w/2,b.y);oc.lineTo(b.x+b.w/2,b.y-18*scale);oc.stroke();oc.beginPath();oc.arc(b.x+b.w/2,b.y-22*scale,r,0,Math.PI*2);oc.fillStyle='#f4cf8e';oc.fill()}oc.restore()}
 function drawCropPreview(){const c=$('cropPreview');if(!c)return;const q=c.getContext('2d');q.clearRect(0,0,c.width,c.height);const o=selected();if(!o||o.type!=='image')return;const g=imageGeometry(o);if(!g)return;const a=Math.min(c.width/g.img.naturalWidth,c.height/g.img.naturalHeight),w=g.img.naturalWidth*a,h=g.img.naturalHeight*a,x=(c.width-w)/2,y=(c.height-h)/2;q.filter=filterCss(o.filter,o.filterAmount);q.drawImage(g.img,x,y,w,h);q.filter='none'}
 function buildModes(){$('modes').replaceChildren(...modes.map(([id,name],i)=>{const b=document.createElement('button');b.className='mode'+(id===state.mode?' active':'');b.innerHTML='<span>0'+(i+1)+'</span>'+name;b.dataset.mode=id;b.onclick=()=>{if(state.mode===id)return;remember();state.mode=id;if(!state.scenes[id])state.scenes[id]=makeScene(id);selectedId=null;$('modeTitle').textContent=name;refresh()};return b}));$('modeTitle').textContent=(modes.find(m=>m[0]===state.mode)||[])[1]||'';syncLayoutPicker()}
 function layoutListFor(mode){
@@ -864,6 +937,7 @@ function layoutListFor(mode){
   if(mode==='film')return FILM_LAYOUTS;
   if(mode==='collage')return COLLAGE_LAYOUTS;
   if(mode==='swiss')return SWISS_LAYOUTS;
+  if(mode==='style')return STYLE_LAYOUTS;
   return null;
 }
 function syncLayoutPicker(){
@@ -874,7 +948,7 @@ function syncLayoutPicker(){
   const cur=(scene()&&scene().layout)||list[0][0];
   row.replaceChildren(...list.map(([id,name])=>{
     const b=document.createElement('button');b.type='button';b.className='layout-btn'+(id===cur?' active':'');b.textContent=name;b.dataset.layout=id;
-    b.onclick=()=>{if((scene().layout||list[0][0])===id)return;remember();state.scenes[state.mode]=makeScene(state.mode,scene().ratio,scene().bg,id);selectedId=null;refresh();status('已切换版式布局：'+name+'。可撤销。')};return b;
+    b.onclick=()=>{if((scene().layout||list[0][0])===id)return;remember();const keepBg=state.mode==='style'?undefined:scene().bg;state.scenes[state.mode]=makeScene(state.mode,scene().ratio,keepBg,id);selectedId=null;refresh();status('已切换版式布局：'+name+'。可撤销。')};return b;
   }));
 }
 function ensureFrameSelect(){
@@ -894,25 +968,52 @@ function layerList(){$('layers').replaceChildren(...[...scene().objects].reverse
   const role=document.createElement('span');role.className='role';role.textContent=o.role||(o.type==='text'?'文字':'照片');
   const prev=document.createElement('span');prev.className='preview';prev.textContent=layerPreview(o);
   b.append(kind,role,prev);b.onclick=()=>{selectedId=o.id;panel();render()};return b}))}
-function panel(){const o=selected();$('commonPanel').hidden=!o||o.type==='shape';$('imagePanel').hidden=o?.type!=='image';$('textPanel').hidden=o?.type!=='text';$('delete').disabled=!o||o.type==='shape';$('moveMode').classList.toggle('active',interaction==='move');$('cropMode').classList.toggle('active',interaction==='crop');$('selectionLabel').textContent=o?(o.type==='text'?'文字 · '+(o.role||'')+' · 可拖动定位':o.type==='image'?'照片 · '+(o.role||'')+' · '+(interaction==='crop'?'拖动内部裁剪':'拖动相框定位'):'装饰层'):'点击画布或图层选择对象';
+function syncStylePanel(){
+  const box=$('stylePanel'); if(!box)return;
+  const s=state.scenes[state.mode];
+  const oil=state.mode==='style'&&s&&s.layout==='easel';
+  const crt=state.mode==='style'&&s&&s.layout==='crt';
+  box.hidden=!(oil||crt);
+  if($('styleOilBox'))$('styleOilBox').hidden=!oil;
+  if($('styleCrtBox'))$('styleCrtBox').hidden=!crt;
+  if(oil){$('fxOil').checked=s.fxOil!==false;$('fxOilAmt').value=s.fxOilAmt==null?34:s.fxOilAmt;if($('fxOilValue'))$('fxOilValue').textContent=String($('fxOilAmt').value)}
+  if(crt){$('fxCrt').checked=s.fxCrt!==false;$('fxCrtAmt').value=s.fxCrtAmt==null?48:s.fxCrtAmt;if($('fxCrtValue'))$('fxCrtValue').textContent=String($('fxCrtAmt').value);$('fxScan').checked=s.fxScan!==false}
+}
+function panel(){const o=selected();$('commonPanel').hidden=!o||o.type==='shape';$('imagePanel').hidden=o?.type!=='image';$('textPanel').hidden=o?.type!=='text';$('delete').disabled=!o||o.type==='shape';$('moveMode').classList.toggle('active',interaction==='move');$('cropMode').classList.toggle('active',interaction==='crop');$('selectionLabel').textContent=o?(o.type==='text'?'文字 · '+(o.role||'')+' · 可拖动、缩放、旋转':o.type==='image'?'照片 · '+(o.role||'')+' · '+(o.pin?'在开口内平移 / 缩放 / 旋转':interaction==='crop'?'拖动内部裁剪':'拖动相框定位'):'装饰层'):'点击画布或图层选择对象';
  if(o&&o.type!=='shape'){$('posX').value=Math.round(o.x);$('posY').value=Math.round(o.y)}
- if(o?.type==='image'){ensureFrameSelect();$('frameW').value=Math.round(o.w);$('frameH').value=Math.round(o.h);$('fit').value=o.fit||'cover';$('zoom').value=o.zoom||1;$('zoomValue').textContent=(o.zoom||1).toFixed(2)+'×';$('panX').value=Math.round((o.panX||0)*100);$('panY').value=Math.round((o.panY||0)*100);$('photoFrame').value=frameOk(o.frame);if($('outerShape'))$('outerShape').value=inferOuterShape(o);if(o.clip==='circle'||o.clip==='diamond'){$('photoFrame').value='none'}$('photoFilter').value=FILTERS.includes(o.filter)?o.filter:'none';$('filterAmount').value=o.filterAmount==null?100:o.filterAmount;$('filterAmountValue').textContent=String($('filterAmount').value);$('filterAmount').disabled=$('photoFilter').value==='none';$('photoBlend').value=BLENDS.includes(o.blend)?o.blend:'source-over';$('tintEnable').checked=!!o.tint;$('tintColor').value=o.tint||'#e6c794';
+ if(o?.type==='image'){ensureFrameSelect();$('frameW').value=Math.round(o.w);$('frameH').value=Math.round(o.h);if($('imageRot'))$('imageRot').value=Math.round(o.rot||0);$('fit').value=o.fit||'cover';$('zoom').value=o.zoom||1;$('zoomValue').textContent=(o.zoom||1).toFixed(2)+'×';$('panX').value=Math.round((o.panX||0)*100);$('panY').value=Math.round((o.panY||0)*100);$('photoFrame').value=frameOk(o.frame);if($('outerShape'))$('outerShape').value=inferOuterShape(o);if(o.clip==='circle'||o.clip==='diamond'){$('photoFrame').value='none'}$('photoFilter').value=FILTERS.includes(o.filter)?o.filter:'none';$('filterAmount').value=o.filterAmount==null?100:o.filterAmount;$('filterAmountValue').textContent=String($('filterAmount').value);$('filterAmount').disabled=$('photoFilter').value==='none';$('photoBlend').value=BLENDS.includes(o.blend)?o.blend:'source-over';$('tintEnable').checked=!!o.tint;$('tintColor').value=o.tint||'#e6c794';
   const sel=$('replacePhoto');sel.replaceChildren(...state.photos.map(p=>{const opt=document.createElement('option');opt.value=p.id;opt.textContent=p.name;return opt}));if(o.photoId)sel.value=o.photoId}
- if(o?.type==='text'){$('textContent').value=o.text;$('fontFamily').value=FONT_OK.includes(o.font)?o.font:'V3 NotoSerifSC';$('fontSize').value=Math.round(o.size);$('fontWeight').value=String(o.weight||700);$('textColor').value=o.color;$('colorHex').value=o.color;$('textAlign').value=o.align||'left';$('textWidth').value=Math.round(o.w)}
- layerList()}
+ if(o?.type==='text'){$('textContent').value=o.text;$('fontFamily').value=FONT_OK.includes(o.font)?o.font:'V3 NotoSerifSC';$('fontSize').value=Math.round(o.size);$('fontWeight').value=String(o.weight||700);$('textColor').value=o.color;$('colorHex').value=o.color;$('textAlign').value=o.align||'left';$('textWidth').value=Math.round(o.w);if($('textRot'))$('textRot').value=Math.round(o.rot||0)}
+ syncStylePanel();layerList()}
 function refresh(){if(!state.scenes[state.mode])state.scenes[state.mode]=makeScene(state.mode);ensureFrameSelect();buildModes();library();$('ratio').value=scene().ratio;$('background').value=/^#[0-9a-fA-F]{6}$/.test(scene().bg)?scene().bg:'#111115';panel();render();historyButtons()}
 function bind(id,key,map,type){const el=$(id);const apply=()=>{const o=selected();if(!o||(type&&o.type!==type))return;const v=map?map(el.value):el.value;if(o[key]===v)return;if(!el.dataset.started){remember();el.dataset.started='yes'}o[key]=v;if(key==='filter'){$('filterAmount').disabled=v==='none';panel()}render()};el.addEventListener('input',apply);el.addEventListener('change',()=>{el.dataset.started='';panel();render()})}
 bind('posX','x',Number);bind('posY','y',Number);bind('frameW','w',v=>clamp(+v,40,8000),'image');bind('frameH','h',v=>clamp(+v,40,8000),'image');bind('fit','fit',v=>v,'image');bind('zoom','zoom',v=>clamp(+v,1,5),'image');bind('panX','panX',v=>clamp(+v/100,-1,1),'image');bind('panY','panY',v=>clamp(+v/100,-1,1),'image');
 bind('photoFilter','filter',v=>v,'image');bind('filterAmount','filterAmount',v=>clamp(+v,0,100),'image');bind('photoBlend','blend',v=>v,'image');bind('photoFrame','frame',v=>frameOk(v),'image');
 $('tintEnable').addEventListener('change',()=>{const o=selected();if(o?.type!=='image')return;remember();o.tint=$('tintEnable').checked?$('tintColor').value:null;panel();render()});
 $('tintColor').addEventListener('input',()=>{const o=selected();if(o?.type!=='image'||!$('tintEnable').checked)return;if(!$('tintColor').dataset.started){remember();$('tintColor').dataset.started='yes'}o.tint=$('tintColor').value;render()});$('tintColor').onchange=()=>{$('tintColor').dataset.started=''};
-bind('textContent','text',v=>v,'text');bind('fontFamily','font',v=>v,'text');bind('fontSize','size',v=>clamp(+v,8,600),'text');bind('fontWeight','weight',v=>+v,'text');bind('textColor','color',v=>{const o=selected();if(o&&$('colorHex'))$('colorHex').value=v;return v},'text');bind('textAlign','align',v=>v,'text');bind('textWidth','w',v=>clamp(+v,40,8000),'text');
+bind('textContent','text',v=>v,'text');bind('fontFamily','font',v=>v,'text');bind('fontSize','size',v=>clamp(+v,8,600),'text');bind('fontWeight','weight',v=>+v,'text');bind('textColor','color',v=>{const o=selected();if(o&&$('colorHex'))$('colorHex').value=v;return v},'text');bind('textAlign','align',v=>v,'text');bind('textWidth','w',v=>clamp(+v,40,8000),'text');bind('textRot','rot',v=>clamp(+v,-180,180),'text');bind('imageRot','rot',v=>{fxCache.clear();return clamp(+v,-180,180)},'image');
 $('colorHex').addEventListener('change',()=>{const o=selected();if(o?.type!=='text')return;const v=$('colorHex').value;if(!/^#[0-9a-fA-F]{6}$/.test(v))return;remember();o.color=v;$('textColor').value=v;panel();render()});
+function bindFxCheck(id,key){const el=$(id);if(!el)return;el.addEventListener('change',()=>{const s=scene();if(!s||state.mode!=='style')return;remember();s[key]=el.checked;fxCache.clear();render()})}
+function bindFxRange(id,key,outId){const el=$(id);if(!el)return;el.addEventListener('input',()=>{const s=scene();if(!s||state.mode!=='style')return;if(!el.dataset.started){remember();el.dataset.started='yes'}s[key]=clamp(+el.value,0,100);if($(outId))$(outId).textContent=String(el.value);fxCache.clear();render()});el.addEventListener('change',()=>{el.dataset.started=''})}
+bindFxCheck('fxOil','fxOil');bindFxCheck('fxCrt','fxCrt');bindFxCheck('fxScan','fxScan');bindFxRange('fxOilAmt','fxOilAmt','fxOilValue');bindFxRange('fxCrtAmt','fxCrtAmt','fxCrtValue');
 
 function point(e){const r=overlay.getBoundingClientRect();return{x:(e.clientX-r.left)*art.width/r.width,y:(e.clientY-r.top)*art.height/r.height}}
-function hit(p){return[...scene().objects].reverse().find(o=>{if(o.type==='shape')return false;const b=bounds(o);return p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h})}
-overlay.addEventListener('pointerdown',e=>{if(e.button!==0)return;const p=point(e),old=selected(),b=old&&old.type!=='shape'?bounds(old):null,t=16*art.width/overlay.getBoundingClientRect().width,resize=old?.type==='image'&&interaction==='move'&&b&&Math.abs(p.x-b.x-b.w)<t&&Math.abs(p.y-b.y-b.h)<t;const o=resize?old:hit(p);selectedId=o?.id||null;overlay.focus();if(o){drag={pointer:e.pointerId,start:p,original:JSON.parse(JSON.stringify(o)),action:resize?'resize':(interaction==='crop'&&o.type==='image'?'pan':'move'),saved:false};try{overlay.setPointerCapture(e.pointerId)}catch(err){}}panel();render()});
-overlay.addEventListener('pointermove',e=>{if(!drag)return;const p=point(e),dx=p.x-drag.start.x,dy=p.y-drag.start.y;if(!drag.saved&&Math.hypot(dx,dy)<2)return;if(!drag.saved){remember();drag.saved=true}const o=selected(),a=drag.original;if(!o||o.type==='shape')return;if(drag.action==='move'){o.x=clamp(a.x+dx,-a.w+30,scene().w-30);o.y=clamp(a.y+dy,-(o.type==='text'?a.size:a.h)+30,scene().h-30)}else if(drag.action==='resize'){o.w=clamp(a.w+dx,40,8000);o.h=clamp(a.h+dy,40,8000)}else if(drag.action==='pan'){const spanX=Math.max(0.01,(imageGeometry(a)?.w||a.w)-a.w),spanY=Math.max(0.01,(imageGeometry(a)?.h||a.h)-a.h);o.panX=clamp(a.panX+dx/spanX,-1,1);o.panY=clamp(a.panY+dy/spanY,-1,1)}panel();render()});
+function canvasScale(){return art.width/Math.max(1,overlay.getBoundingClientRect().width||art.width)}
+function toLocal(o,p){if(!o||!o.rot||typeof StylePoster==='undefined')return p;const b=bounds(o);return StylePoster.unrotatePoint(b.x+b.w/2,b.y+b.h/2,p.x,p.y,o.rot)}
+function hit(p){return[...scene().objects].reverse().find(o=>{if(o.type==='shape')return false;const b=bounds(o),q=toLocal(o,p);return q.x>=b.x&&q.x<=b.x+b.w&&q.y>=b.y&&q.y<=b.y+b.h})}
+function handleAction(o,p){
+  if(!o||o.type==='shape')return null;
+  const b=bounds(o),sc=canvasScale(),r=18*sc,rot=o.rot||0;
+  const cx=b.x+b.w/2,cy=b.y+b.h/2;
+  const rotPt=typeof StylePoster!=='undefined'?StylePoster.rotatePoint(cx,cy,b.x+b.w/2,b.y-22*sc,rot):{x:b.x+b.w/2,y:b.y-22*sc};
+  const resizePt=typeof StylePoster!=='undefined'?StylePoster.rotatePoint(cx,cy,b.x+b.w,b.y+b.h,rot):{x:b.x+b.w,y:b.y+b.h};
+  if((o.type==='text'||o.type==='image')&&Math.hypot(p.x-rotPt.x,p.y-rotPt.y)<=r)return 'rotate';
+  const canResize=(o.type==='text'||(o.type==='image'&&!o.pin))&&interaction!=='crop';
+  if(canResize&&Math.hypot(p.x-resizePt.x,p.y-resizePt.y)<=r)return 'resize';
+  return null;
+}
+overlay.addEventListener('pointerdown',e=>{if(e.button!==0)return;const p=point(e),old=selected(),handle=old?handleAction(old,p):null;const o=handle?old:hit(p);selectedId=o?.id||null;overlay.focus();if(o){const act=handle||((interaction==='crop'||o.pin)&&o.type==='image'?'pan':'move');drag={pointer:e.pointerId,start:p,original:JSON.parse(JSON.stringify(o)),action:act,saved:false};try{overlay.setPointerCapture(e.pointerId)}catch(err){}}panel();render()});
+overlay.addEventListener('pointermove',e=>{if(!drag)return;const p=point(e),dx=p.x-drag.start.x,dy=p.y-drag.start.y;if(!drag.saved&&Math.hypot(dx,dy)<2)return;if(!drag.saved){remember();drag.saved=true}const o=selected(),a=drag.original;if(!o||o.type==='shape')return;if(drag.action==='move'){o.x=clamp(a.x+dx,-a.w+30,scene().w-30);o.y=clamp(a.y+dy,-(o.type==='text'?a.size:a.h)+30,scene().h-30)}else if(drag.action==='resize'){const b=bounds(a),rot=a.rot||0;const un=function(pt){return (rot&&typeof StylePoster!=='undefined')?StylePoster.unrotatePoint(b.x+b.w/2,b.y+b.h/2,pt.x,pt.y,rot):pt};const lp=un(p),ls=un(drag.start),ldx=lp.x-ls.x,ldy=lp.y-ls.y;if(o.type==='text'){const scale=clamp((b.w+ldx)/Math.max(40,b.w),0.25,8);o.w=clamp(a.w*scale,40,8000);o.size=clamp(a.size*scale,8,600)}else{o.w=clamp(a.w+ldx,40,8000);o.h=clamp(a.h+ldy,40,8000);fxCache.clear()}}else if(drag.action==='rotate'){const b=bounds(a),cx=b.x+b.w/2,cy=b.y+b.h/2;const a0=Math.atan2(drag.start.y-cy,drag.start.x-cx),a1=Math.atan2(p.y-cy,p.x-cx);let deg=(a.rot||0)+(a1-a0)*180/Math.PI;deg=((deg+540)%360)-180;o.rot=Math.round(deg*10)/10;if(o.type==='image')fxCache.clear()}else if(drag.action==='pan'){const spanX=Math.max(0.01,(imageGeometry(a)?.w||a.w)-a.w),spanY=Math.max(0.01,(imageGeometry(a)?.h||a.h)-a.h);o.panX=clamp((a.panX||0)+dx/spanX,-1,1);o.panY=clamp((a.panY||0)+dy/spanY,-1,1);fxCache.clear()}panel();render()});
 function endDrag(){if(!drag)return;drag=null;panel();render()}overlay.addEventListener('pointerup',endDrag);overlay.addEventListener('pointercancel',endDrag);overlay.addEventListener('lostpointercapture',endDrag);
 let wheelTimer;overlay.addEventListener('wheel',e=>{const o=selected();if(o?.type!=='image')return;e.preventDefault();if(!wheelTimer)remember();clearTimeout(wheelTimer);wheelTimer=setTimeout(()=>{wheelTimer=null},250);o.zoom=clamp(o.zoom*Math.exp(-e.deltaY*.0015),1,5);panel();render()},{passive:false});
 overlay.addEventListener('dblclick',e=>{const o=hit(point(e));if(!o)return;selectedId=o.id;panel();if(o.type==='text'){$('dialogText').value=o.text;$('textDialog').showModal();$('dialogText').focus()}else{interaction=interaction==='move'?'crop':'move';panel();render()}});
@@ -1004,19 +1105,22 @@ const decode=src=>new Promise((resolve,reject)=>{const img=new Image();img.onloa
 async function loadFiles(files){if(loading)return;loading=true;$('uploadBtn').disabled=true;const added=[],fail=[];status('正在读取本地照片…');try{for(const f of files){if(!/^image\/(png|jpeg|webp|gif|bmp|avif)$/i.test(f.type)){fail.push(f.name);continue}try{const src=await readFile(f),img=await decode(src),id=uid();added.push({id,name:f.name,src});imageCache.set(src,img)}catch(err){fail.push(f.name)}}if(added.length){remember();state.photos.push(...added);state.chosen.push(...added.map(p=>p.id));if(!scene().objects.some(o=>o.type==='image'&&o.photoId)){state.scenes[state.mode]=makeScene(state.mode,scene().ratio,scene().bg,scene().layout)}refresh();status(`已导入 ${added.length} 张`+(fail.length?`，未导入 ${fail.length} 张`:'。'))}else status(fail.length?'没有可导入的图片。':'')}finally{loading=false;$('uploadBtn').disabled=false}}
 $('uploadBtn').onclick=()=>$('file').click();$('file').onchange=e=>{loadFiles([...e.target.files]);e.target.value=''};document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)loadFiles([...e.dataTransfer.files])});
 $('selectAll').onclick=()=>{remember();state.chosen=state.photos.map(p=>p.id);library()};$('selectNone').onclick=()=>{remember();state.chosen=[];library()};$('layout').onclick=()=>{remember();const keep=scene().layout;state.scenes[state.mode]=makeScene(state.mode,scene().ratio,scene().bg,keep);selectedId=null;refresh();status('已按所选照片重新排版当前模式。')};
-$('ratio').onchange=()=>{remember();const s=scene(),[w,h]=sizes[$('ratio').value],sx=w/s.w,sy=h/s.h;for(const o of s.objects){o.x*=sx;o.y*=sy;o.w*=sx;if(o.type==='image'||o.type==='shape')o.h*=sy;else o.size=clamp(o.size*Math.min(sx,sy),8,600)}Object.assign(s,{w,h,ratio:$('ratio').value});panel();render()};
+$('ratio').onchange=()=>{remember();const s=scene(),[w,h]=sizes[$('ratio').value],sx=w/s.w,sy=h/s.h;for(const o of s.objects){o.x*=sx;o.y*=sy;o.w*=sx;if(o.type==='image'||o.type==='shape')o.h*=sy;else o.size=clamp(o.size*Math.min(sx,sy),8,600);if(o.mask){o.mask.x*=sx;o.mask.y*=sy;o.mask.w*=sx;o.mask.h*=sy}}Object.assign(s,{w,h,ratio:$('ratio').value});fxCache.clear();panel();render()};
 $('background').addEventListener('input',()=>{if(!$('background').dataset.started){remember();$('background').dataset.started='yes'}scene().bg=$('background').value;render()});$('background').onchange=()=>{$('background').dataset.started=''};
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 $('export').onclick=async()=>{if(loading){status('照片仍在读取，请稍后导出。');return}await document.fonts.ready;render();art.toBlob(blob=>{if(!blob){status('导出失败，请重试。');return}download(blob,`poster-${state.mode}.png`);status(`已导出 ${scene().w} × ${scene().h} PNG。含滤镜与叠色，不含选框。`)},'image/png')};
 $('save').onclick=()=>{if(loading){status('请等照片读取完成后保存。');return}download(new Blob([snapshot()],{type:'application/json'}),'poster-project.json');dirty=false;status('项目已保存为 JSON，包含照片、滤镜与各模式编辑。')};$('open').onclick=()=>$('projectFile').click();
 function validateProject(s){
-  if(!s||(s.version!==6&&s.version!==5&&s.version!==4&&s.version!==3&&s.version!==2&&s.version!==1)||!Array.isArray(s.photos)||!Array.isArray(s.chosen)||!s.scenes||typeof s.scenes!=='object')throw Error('不是有效的海报设计（Poster）项目');
+  if(!s||(s.version!==7&&s.version!==6&&s.version!==5&&s.version!==4&&s.version!==3&&s.version!==2&&s.version!==1)||!Array.isArray(s.photos)||!Array.isArray(s.chosen)||!s.scenes||typeof s.scenes!=='object')throw Error('不是有效的海报设计（Poster）项目');
   if(!modes.some(m=>m[0]===s.mode)||!s.scenes[s.mode])throw Error('不是有效的海报设计（Poster）项目（模式不匹配，可能是旧版演唱会模板项目）');
   const ids=new Set();
   for(const p of s.photos){if(typeof p.id!=='string'||ids.has(p.id)||typeof p.name!=='string'||typeof p.src!=='string'||!/^data:image\/(png|jpeg|webp|gif|bmp|avif);base64,/i.test(p.src))throw Error('项目照片格式不受支持');ids.add(p.id)}
   if(s.chosen.some(id=>!ids.has(id)))throw Error('素材引用无效');
   for(const [key,v] of Object.entries(s.scenes)){
     if(!modes.some(m=>m[0]===key)||!sizes[v.ratio]||v.w!==sizes[v.ratio][0]||v.h!==sizes[v.ratio][1]||typeof v.bg!=='string'||!Array.isArray(v.objects)||v.objects.length>1000)throw Error('画布格式无效');
+    if(v.fxOil!=null)v.fxOil=!!v.fxOil;if(v.fxCrt!=null)v.fxCrt=!!v.fxCrt;if(v.fxScan!=null)v.fxScan=!!v.fxScan;
+    if(v.fxOilAmt!=null)v.fxOilAmt=clamp(Number.isFinite(+v.fxOilAmt)?+v.fxOilAmt:0,0,100);
+    if(v.fxCrtAmt!=null)v.fxCrtAmt=clamp(Number.isFinite(+v.fxCrtAmt)?+v.fxCrtAmt:0,0,100);
     const objectIds=new Set();
     for(const o of v.objects){
       if(typeof o.id!=='string'||objectIds.has(o.id)||!['image','text','shape'].includes(o.type)||!['x','y','w'].every(k=>Number.isFinite(o[k])&&Math.abs(o[k])<=100000))throw Error('对象格式无效');
@@ -1034,8 +1138,16 @@ function validateProject(s){
         if(o.seed==null)o.seed=newSeed();
         if(o.clip!=null&&o.clip!=='')o.clip=clipOk(o.clip);
         if(o.outerShape!=null&&o.outerShape!=='')o.outerShape=outerOk(o.outerShape);
+        if(o.rot!=null&&!Number.isFinite(+o.rot))o.rot=0;
+        if(o.styleFx&&o.styleFx!=='oil'&&o.styleFx!=='crt')delete o.styleFx;
+        if(o.pin!=null)o.pin=!!o.pin;
+        if(o.mask&&!['x','y','w','h'].every(k=>Number.isFinite(+o.mask[k])))delete o.mask;
       }else if(o.type==='text'){
         if(typeof o.text!=='string'||o.text.length>100000||!Number.isFinite(o.size)||o.size<8||o.size>600||!(FONT_OK.includes(o.font)||['Arial','Microsoft YaHei','SimSun','Georgia','Courier New'].includes(o.font))||![400,600,700,900].includes(o.weight)||!['left','center','right'].includes(o.align)||!/^#[0-9a-fA-F]{6}$/.test(o.color))throw Error('文字参数无效');
+        if(o.rot!=null&&!Number.isFinite(+o.rot))o.rot=0;
+        if(o.writing&&o.writing!=='vertical'&&o.writing!=='horizontal')delete o.writing;
+        if(o.condense!=null){const cd=+o.condense;if(!Number.isFinite(cd))delete o.condense;else o.condense=clamp(cd,0.4,1.2)}
+        if(o.plate!=null&&o.plate!==''&&!/^#[0-9a-fA-F]{6}$/.test(o.plate))delete o.plate;
       }
     }
   }
@@ -1045,7 +1157,7 @@ function validateProject(s){
       if(!allowed||!allowed.some(l=>l[0]===v.layout))v.layout=allowed?allowed[0][0]:undefined;
     }
   }
-  s.version=6;return s;
+  s.version=7;return s;
 }
 $('projectFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||loading)return;loading=true;try{const next=validateProject(JSON.parse(await f.text())),decoded=[];for(const p of next.photos)decoded.push([p.src,await decode(p.src)]);remember();for(const [src,img]of decoded)imageCache.set(src,img);state=next;selectedId=null;refresh();dirty=false;status('项目已打开。')}catch(err){status(err.message||'无法打开该项目（可能是旧版演唱会模板）')}finally{loading=false}};
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});window.addEventListener('resize',()=>{fitDisplay();drawSelection()});new ResizeObserver(()=>{fitDisplay();drawSelection()}).observe($('stage'));
@@ -1055,6 +1167,7 @@ initUiTheme();
 $('themeLight').onclick=()=>applyUiTheme('light');
 $('themeDark').onclick=()=>applyUiTheme('dark');
 $('themeSystem').onclick=()=>applyUiTheme('system');
-ensureFrameSelect();state.scenes.hero=makeScene('hero');refresh();status('导入照片开始创作。可添加图片、选外框形状；色块只作点缀，不挡照片。');
+ensureFrameSelect();state.scenes.style=makeScene('style');refresh();status('风格海报已就绪。可切换 CD、体育场、画板、千禧、书籍封面；没有照片时会显示占位。');
+document.fonts.ready.then(()=>{try{render()}catch(err){}});
 
 </script></body></html>
