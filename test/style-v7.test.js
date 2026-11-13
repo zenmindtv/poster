@@ -15,9 +15,9 @@ function grabConst(name){
   return Function('return '+m[1])();
 }
 
-test('V7 copy and style mode is first', ()=>{
-  assert.match(html, /海报设计 · Poster V7/);
-  assert.match(html, /试用版 V7/);
+test('V7.1 copy and style mode is first', ()=>{
+  assert.match(html, /<title>海报设计 · Poster V7\.1<\/title>/);
+  assert.match(html, /试用版 V7\.1/);
   assert.match(html, /version:7/);
   assert.match(html, /style-poster\.js/);
   const modes = grabConst('modes');
@@ -128,40 +128,66 @@ test('book cover keeps editable type roles and no third-party marks', ()=>{
   assert.equal(cover.photoId, null);
 });
 
-test('oil and crt toggles do not throw and can switch off', ()=>{
-  const easel = SP.build('easel', {uid:()=>'e', photoAt:()=>null, seed:()=>1});
-  const paint = easel.objects.find(o=>o.styleFx==='oil');
-  assert.ok(paint && paint.pin && paint.mask);
-  assert.equal(SP.resolveFx('oil', easel.fxOil, easel.fxOilAmt).apply, true);
-  assert.equal(SP.resolveFx('oil', false, easel.fxOilAmt).apply, false);
-  assert.equal(SP.resolveFx('oil', true, 0).apply, false);
-  const crt = SP.build('crt', {uid:()=>'c', photoAt:()=>null, seed:()=>1});
-  const screen = crt.objects.find(o=>o.styleFx==='crt');
-  assert.ok(screen && screen.pin && screen.mask);
-  assert.equal(SP.resolveFx('crt', crt.fxCrt, crt.fxCrtAmt).apply, true);
-  assert.equal(SP.resolveFx('crt', false, 80).apply, false);
-  const src = new Uint8ClampedArray(8*8*4);
-  for(let i=0;i<src.length;i+=4){src[i]=i%255;src[i+1]=80;src[i+2]=40;src[i+3]=255;}
-  const oil = SP.quantizeOilBuffer(src, 8, 8, 60);
-  const oilOff = SP.quantizeOilBuffer(src, 8, 8, 0);
-  const pix = SP.pixelateBuffer(src, 8, 8, 50);
-  const pixOff = SP.pixelateBuffer(src, 8, 8, 0);
-  assert.equal(oil.length, src.length);
-  assert.equal(pix.length, src.length);
-  assert.deepEqual(oilOff, src);
-  assert.deepEqual(pixOff, src);
-  assert.equal(SP.quantizeOilBuffer(null, 0, 0, 10).length, 0);
+test('V7.1 easel and Y2K photos are large, sharp, and unfiltered', ()=>{
+  const opt = {uid:()=>'v', photoAt:()=>'p0', seed:()=>1};
+  const easel = SP.build('easel', opt);
+  const crt = SP.build('crt', opt);
+  const paint = easel.objects.find(o=>o.type==='image'&&o.role==='画布');
+  const screen = crt.objects.find(o=>o.type==='image'&&o.role==='屏幕');
+  const share = (o,s)=>(o.w*o.h)/(s.w*s.h);
+  const easelShare = share(paint, easel);
+  const crtShare = share(screen, crt);
+  // V7 shipped about 17% for the easel and 7% for the CRT screen.
+  assert.ok(easelShare>=0.50, 'easel photo share '+easelShare);
+  assert.ok(crtShare>=0.50, 'crt photo share '+crtShare);
+  assert.ok(easelShare>0.172*2.5);
+  assert.ok(crtShare>0.072*5);
+  [paint, screen].forEach(o=>{
+    assert.equal(o.filter, 'none');
+    assert.equal(o.styleFx, undefined);
+    assert.equal(o.pin, true);
+    assert.equal(o.rot||0, 0);
+    assert.ok(o.mask && Math.abs(o.mask.w-o.w)<1 && Math.abs(o.mask.h-o.h)<1);
+    assert.ok(o.mask.x===o.x && o.mask.y===o.y);
+  });
+  assert.equal(easel.fxOil, false);
+  assert.equal(easel.fxOilAmt, 0);
+  assert.equal(crt.fxCrt, false);
+  assert.equal(crt.fxCrtAmt, 0);
+  assert.equal(crt.fxScan, false);
+  assert.equal(SP.resolveFx('oil', true, 100).apply, false);
+  assert.equal(SP.resolveFx('crt', true, 100).apply, false);
+  const dummy = {width:64, height:48, sharp:true};
+  assert.equal(SP.applyFxCanvas(dummy, 'oil', 100, {scan:true}), dummy);
+  assert.equal(SP.applyFxCanvas(dummy, 'crt', 80, {scan:true}), dummy);
   assert.equal(SP.applyFxCanvas(null, 'oil', 40, {}), null);
-  const dummy={width:4,height:4};
-  assert.equal(SP.applyFxCanvas(dummy, 'crt', 40, {scan:true}), dummy);
+  function box(o){return {x:o.x,y:o.y,w:o.w,h:o.size*1.25};}
+  function overlap(a,b){
+    const x=Math.max(a.x,b.x), y=Math.max(a.y,b.y);
+    const r=Math.min(a.x+a.w,b.x+b.w), bo=Math.min(a.y+a.h,b.y+b.h);
+    return Math.max(0,r-x)*Math.max(0,bo-y);
+  }
+  easel.objects.filter(o=>o.type==='text').forEach(t=>{
+    assert.ok(overlap(box(t), paint)/(paint.w*paint.h)<0.02, t.role);
+    assert.equal(t.text, '未命名习作');
+  });
+  crt.objects.filter(o=>o.type==='text').forEach(t=>{
+    assert.ok(overlap(box(t), screen)/(screen.w*screen.h)<0.02, t.role+' '+t.text);
+  });
+  assert.ok(crt.objects.some(o=>o.role==='标题'&&o.text.includes('2001')));
+  assert.ok(crt.objects.some(o=>o.role==='标签'&&o.text==='播放'));
+  const src = fs.readFileSync(path.join(root, 'style-poster.js'), 'utf8');
+  assert.equal(/function quantizeOil|function pixelate|function oilCanvas|function crtCanvas|imageSmoothingEnabled/.test(src), false);
+  assert.equal(/id="fxOil"|id="fxCrt"|id="fxScan"|油画笔触|屏幕像素化|扫描线/.test(html), false);
 });
 
 test('export path is still PNG and placeholders are drawn in the page', ()=>{
   assert.match(html, /toBlob\(blob=>\{if\(!blob\)\{status\('导出失败/);
   assert.match(html, /'image\/png'/);
   assert.match(html, /fillText\('照片'/);
-  assert.match(html, /fxOil/);
-  assert.match(html, /fxCrt/);
+  assert.equal(html.includes('id="fxOil"'), false);
+  assert.equal(html.includes('油画笔触'), false);
+  assert.equal(html.includes('屏幕像素化'), false);
   assert.match(html, /textRot/);
   assert.match(html, /imageRot/);
 });
