@@ -15,9 +15,9 @@ function grabConst(name){
   return Function('return '+m[1])();
 }
 
-test('V7.1 copy and style mode is first', ()=>{
-  assert.match(html, /<title>海报设计 · Poster V7\.1<\/title>/);
-  assert.match(html, /试用版 V7\.1/);
+test('V8 copy and style mode is first', ()=>{
+  assert.match(html, /<title>海报设计 · Poster V8<\/title>/);
+  assert.match(html, /试用版 V8/);
   assert.match(html, /version:7/);
   assert.match(html, /style-poster\.js/);
   const modes = grabConst('modes');
@@ -123,12 +123,20 @@ test('book cover keeps editable type roles and no third-party marks', ()=>{
   const blob = JSON.stringify(scene);
   assert.equal(/稿定|Nintendo|KODAK|任天堂/i.test(blob), false);
   const cover = scene.objects.find(o=>o.role==='封面');
-  assert.equal(cover.w, scene.w);
-  assert.equal(cover.h, scene.h);
+  // V8: the cover photo keeps about 60% of the page; title and author sit in the solid column, not on the photo
+  const share = cover.w*cover.h/(scene.w*scene.h);
+  assert.ok(share>=0.58 && share<=0.66, 'book photo share '+share);
   assert.equal(cover.photoId, null);
+  scene.objects.filter(o=>o.type==='text').forEach(t=>{
+    const tw = t.writing==='vertical' ? t.size*1.25 : t.w;
+    const th = t.writing==='vertical' ? Array.from(t.text).length*t.size*1.18 : t.size*1.7;
+    const ox = Math.max(0, Math.min(t.x+tw, cover.x+cover.w)-Math.max(t.x, cover.x));
+    const oy = Math.max(0, Math.min(t.y+th, cover.y+cover.h)-Math.max(t.y, cover.y));
+    assert.equal(ox*oy, 0, t.role+' overlaps the cover photo');
+  });
 });
 
-test('V7.1 easel and Y2K photos are large, sharp, and unfiltered', ()=>{
+test('V8 easel and Y2K photos are about 60%, sharp, and unfiltered', ()=>{
   const opt = {uid:()=>'v', photoAt:()=>'p0', seed:()=>1};
   const easel = SP.build('easel', opt);
   const crt = SP.build('crt', opt);
@@ -138,8 +146,8 @@ test('V7.1 easel and Y2K photos are large, sharp, and unfiltered', ()=>{
   const easelShare = share(paint, easel);
   const crtShare = share(screen, crt);
   // V7 shipped about 17% for the easel and 7% for the CRT screen.
-  assert.ok(easelShare>=0.50, 'easel photo share '+easelShare);
-  assert.ok(crtShare>=0.50, 'crt photo share '+crtShare);
+  assert.ok(easelShare>=0.58, 'easel photo share '+easelShare);
+  assert.ok(crtShare>=0.58, 'crt photo share '+crtShare);
   assert.ok(easelShare>0.172*2.5);
   assert.ok(crtShare>0.072*5);
   [paint, screen].forEach(o=>{
@@ -182,7 +190,8 @@ test('V7.1 easel and Y2K photos are large, sharp, and unfiltered', ()=>{
 });
 
 test('export path is still PNG and placeholders are drawn in the page', ()=>{
-  assert.match(html, /toBlob\(blob=>\{if\(!blob\)\{status\('导出失败/);
+  assert.match(html, /cv\.toBlob\(b=>res\(b\),'image\/png'\)/);
+  assert.match(html, /status\('导出失败，请重试。'\)/);
   assert.match(html, /'image\/png'/);
   assert.match(html, /fillText\('照片'/);
   assert.equal(html.includes('id="fxOil"'), false);
