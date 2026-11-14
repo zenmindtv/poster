@@ -1,5 +1,7 @@
-/* 海报设计 V7.1 · 风格海报
+/* 海报设计 V8 · 风格海报
    五种版式的几何和场景绘制。画板与千禧风的照片保持清晰，不使用油画、织纹或像素化。
+   V8：底色、文字颜色、字体和字号统一用 design-tokens.js；场景插画一律平涂，不画阴影和渐变；
+   画板、千禧风、书籍封面的照片约占 60%，文字不压照片。
    不依赖构建，普通 <script src>，file:// 可用。
    体育场、画架、千禧客厅都是原创矢量画面，不内置任何照片。 */
 (function(root){
@@ -7,7 +9,7 @@
 var LAYOUTS=[['cd','CD风格'],['stadium','体育场风格'],['easel','画板风格'],['crt','千禧风'],['book','书籍封面风格']];
 var RATIO={cd:'4:5',stadium:'16:9',easel:'3:4',crt:'4:5',book:'3:4'};
 var SIZES={'4:5':[1600,2000],'1:1':[1800,1800],'16:9':[1920,1080],'3:4':[1500,2000],'9:16':[1080,1920],A4:[1654,2339]};
-var DEFAULT_BG={cd:'#8A8442',stadium:'#1B2838',easel:'#E6E1DA',crt:'#D5CFC6',book:'#1A1714'};
+var DEFAULT_BG={cd:'#F7F5F0',stadium:'#141414',easel:'#F7F5F0',crt:'#F7F5F0',book:'#141414'};
 
 function rng(seed){var a=(seed||1)>>>0;return function(){a=a+0x6D2B79F5>>>0;var t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
@@ -25,21 +27,22 @@ function layoutMetrics(layout,W,H){
     return {screen:screen,board:board,side:side,bezel:Math.max(10,W*0.012)};
   }
   if(layout==='easel'){
-    var canvas={x:W*0.125,y:H*0.055,w:W*0.75,h:H*0.80};
-    var lipX=W*0.026,lipTop=H*0.016,lipBot=H*0.040;
+    var canvas={x:W*0.09,y:H*0.035,w:W*0.82,h:H*0.83};
+    var lipX=W*0.02,lipTop=H*0.012,lipBot=H*0.040;
     var paint={x:canvas.x+lipX,y:canvas.y+lipTop,w:canvas.w-lipX*2,h:canvas.h-lipTop-lipBot};
     var clampBar={x:canvas.x+canvas.w*0.08,y:canvas.y-H*0.004,w:canvas.w*0.84,h:H*0.016};
     return {canvas:canvas,paint:paint,clamp:clampBar};
   }
   if(layout==='crt'){
-    var screen={x:W*0.105,y:H*0.100,w:W*0.79,h:H*0.655};
-    var bezelX=W*0.032,bezelTop=H*0.026,chin=H*0.072;
+    var screen={x:W*0.075,y:H*0.116,w:W*0.85,h:H*0.70};
+    var bezelX=W*0.032,bezelTop=H*0.024,chin=H*0.064;
     var tv={x:screen.x-bezelX,y:screen.y-bezelTop,w:screen.w+bezelX*2,h:screen.h+bezelTop+chin};
     var cab={x:W*0.22,y:tv.y+tv.h-H*0.004,w:W*0.56,h:H*0.058};
     return {tv:tv,screen:screen,cabinet:cab};
   }
   if(layout==='book'){
-    return {photo:{x:0,y:0,w:W,h:H}};
+    // 照片占左侧约 61%，右侧和底部是纯色区放书名、作者和题记
+    return {photo:{x:0,y:0,w:W*0.68,h:H*0.90},column:{x:W*0.68,y:0,w:W*0.32,h:H*0.90},foot:{x:0,y:H*0.90,w:W,h:H*0.10}};
   }
   var photoW=W*0.46,photoH=H*0.34;
   var photo={x:(W-photoW)/2,y:H*0.305,w:photoW,h:photoH,rot:-2.3};
@@ -93,11 +96,11 @@ function build(layout,opt){
     var p=m.photo,sh=m.sheet;
     text('OMNIPOTENT\nYOUTH SOCIETY',W*0.055,H*0.028,W*0.90,H*0.062,'主标题',{font:'V3 NotoSansSC',weight:900,color:'#16140f',align:'left',condense:0.74});
     image(0,p.x,p.y,p.w,p.h,'主图',{rot:p.rot,frame:'none',fit:'cover'});
-    text('OMNIPOTENT YOUTH SOCIETY',p.x+W*0.012,p.y+p.h-H*0.028,p.w*0.7,H*0.013,'旁注',{font:'V3 NotoSansSC',weight:700,color:'#1a1a1a',rot:p.rot});
-    text('万能青年旅店',p.x+p.w-W*0.075,p.y+H*0.03,W*0.06,H*0.034,'竖题',{font:'Pen LongCang',weight:400,color:'#1a1814',writing:'vertical',rot:p.rot,align:'center'});
-    image(1,m.sideL.x,m.sideL.y,m.sideL.w,m.sideL.h,'侧图',{rot:m.sideL.rot,frame:'white',fit:'cover'});
-    image(2,m.sideR.x,m.sideR.y,m.sideR.w,m.sideR.h,'侧图',{rot:m.sideR.rot,frame:'polaroid',fit:'cover'});
-    text('手帐',W*0.855,H*0.668,W*0.09,H*0.018,'胶带字',{font:'Pen Xiaolai',weight:400,color:'#3a3428',rot:66,align:'center'});
+    text('OMNIPOTENT YOUTH SOCIETY',p.x,p.y+p.h+H*0.034,p.w*0.7,H*0.013,'旁注',{font:'V3 NotoSansSC',weight:400,color:'#1F1F1F',rot:p.rot});
+    text('万能青年旅店',W*0.89,H*0.25,W*0.06,H*0.03,'竖题',{font:'V3 NotoSerifSC',weight:700,color:'#1F1F1F',writing:'vertical',align:'center'});
+    image(1,m.sideL.x,m.sideL.y,m.sideL.w,m.sideL.h,'侧图',{rot:m.sideL.rot,frame:'paper',fit:'cover'});
+    image(2,m.sideR.x,m.sideR.y,m.sideR.w,m.sideR.h,'侧图',{rot:m.sideR.rot,frame:'paper',fit:'cover'});
+    text('手帐',W*0.855,H*0.668,W*0.09,H*0.018,'胶带字',{font:'V3 NotoSansSC',weight:400,color:'#1F1F1F',rot:66,align:'center'});
     text('PLAY',(W-W*0.16)/2,H*0.908,W*0.16,H*0.026,'标记',{font:'V3 NotoSansSC',weight:700,color:'#f4efe6',align:'center',plate:'#16140f'});
   }else if(layout==='stadium'){
     var sc=m.screen,side=m.side;
@@ -108,19 +111,20 @@ function build(layout,opt){
   }else if(layout==='easel'){
     var paint=m.paint;
     image(0,paint.x,paint.y,paint.w,paint.h,'画布',{fit:'cover',pin:true,mask:{x:paint.x,y:paint.y,w:paint.w,h:paint.h},rot:0});
-    text('未命名习作',m.canvas.x+W*0.05,paint.y+paint.h+H*0.012,m.canvas.w*0.48,H*0.015,'落款',{font:'V3 LXGWWenKai',weight:400,color:'#5c5146',align:'left'});
+    text('未命名习作',m.canvas.x+W*0.05,paint.y+paint.h+H*0.010,m.canvas.w*0.48,H*0.015,'落款',{font:'V3 NotoSansSC',weight:400,color:'#EDEBE6',align:'left'});
   }else if(layout==='crt'){
     var screen=m.screen;
     image(0,screen.x,screen.y,screen.w,screen.h,'屏幕',{fit:'cover',pin:true,mask:{x:screen.x,y:screen.y,w:screen.w,h:screen.h}});
-    text('客厅 · 2001',W*0.105,H*0.030,W*0.42,H*0.022,'标题',{font:'Pen Caveat',weight:400,color:'#4a453e'});
-    text('播放',screen.x+screen.w-W*0.15,screen.y+screen.h+H*0.030,W*0.11,H*0.016,'标签',{font:'V3 NotoSansSC',weight:700,color:'#f4efe8',align:'center'});
+    text('客厅 · 2001',W*0.075,H*0.024,W*0.60,H*0.022,'标题',{font:'V3 NotoSerifSC',weight:700,color:'#1F1F1F'});
+    text('播放',screen.x+screen.w-W*0.15,screen.y+screen.h+H*0.024,W*0.11,H*0.016,'标签',{font:'V3 NotoSansSC',weight:700,color:'#f4efe8',align:'center'});
   }else if(layout==='book'){
-    image(0,0,0,W,H,'封面',{fit:'cover'});
-    text('在这里写一句短短的题记。',W*0.06,H*0.06,W*0.46,H*0.026,'题记',{font:'V3 LXGWWenKai',weight:400,color:'#f6f1e6'});
-    text('书名在这里',W*0.74,H*0.12,W*0.16,H*0.072,'标题',{font:'Pen LongCang',weight:400,color:'#f7f1e4',writing:'vertical',align:'center'});
-    text('作者姓名',W*0.66,H*0.16,W*0.08,H*0.028,'作者',{font:'V3 LXGWWenKai',weight:400,color:'#f3eadc',writing:'vertical'});
-    text('A QUIET TITLE',W*0.90,H*0.20,W*0.07,H*0.016,'侧文',{font:'V3 NotoSansSC',weight:400,color:'#efe6d4',writing:'vertical'});
-    text('署名',W*0.06,H*0.92,W*0.5,H*0.018,'署名',{font:'V3 LXGWWenKai',weight:400,color:'#f6f1e6'});
+    var ph=m.photo,col=m.column,ft=m.foot;
+    image(0,ph.x,ph.y,ph.w,ph.h,'封面',{fit:'cover'});
+    text('书名在这里',col.x+col.w*0.30,H*0.08,col.w*0.40,W*0.08,'标题',{font:'V3 NotoSerifSC',weight:700,color:'#EDEBE6',writing:'vertical',align:'center'});
+    text('作者姓名',col.x+col.w*0.10,H*0.50,col.w*0.20,W*0.022,'作者',{font:'V3 NotoSansSC',weight:400,color:'#9C9A95',writing:'vertical'});
+    text('A QUIET TITLE',col.x+col.w*0.72,H*0.50,col.w*0.20,W*0.022,'侧文',{font:'V3 NotoSansSC',weight:400,color:'#9C9A95',writing:'vertical'});
+    text('在这里写一句短短的题记。',W*0.08,ft.y+H*0.018,W*0.60,W*0.034,'题记',{font:'V3 NotoSansSC',weight:400,color:'#EDEBE6'});
+    text('署名',W*0.70,ft.y+H*0.026,W*0.22,W*0.022,'署名',{font:'V3 NotoSansSC',weight:400,color:'#9C9A95',align:'right'});
   }
   return {
     ratio:ratio,w:W,h:H,bg:bg,layout:layout,objects:objects,
@@ -524,23 +528,51 @@ function paintBook(ctx,s){
   ctx.fillRect(0,0,s.w,s.h);
 }
 
+/* V8 平涂：场景插画里的阴影一律关掉，渐变改成单色（半透明的光泽、暗角直接不画）。 */
+function solidOf(stops){
+  var opaque=stops.filter(function(s){return !/rgba\([^)]*,\s*(0?\.\d+|0)\s*\)/i.test(s[1]);});
+  if(!opaque.length)return 'rgba(0,0,0,0)';
+  return opaque[Math.floor((opaque.length-1)/2)][1];
+}
+function fakeGradient(){
+  var stops=[];
+  return {__flat:true,addColorStop:function(o,c){stops.push([o,String(c)]);},solid:function(){return solidOf(stops);}};
+}
+function flat(ctx){
+  if(!ctx||ctx.__flatProxy||typeof Proxy==='undefined')return ctx;
+  return new Proxy(ctx,{
+    get:function(t,k){
+      if(k==='__flatProxy')return true;
+      if(k==='createLinearGradient'||k==='createRadialGradient')return function(){return fakeGradient();};
+      var v=t[k];return typeof v==='function'?v.bind(t):v;
+    },
+    set:function(t,k,v){
+      if(k==='shadowBlur'||k==='shadowOffsetX'||k==='shadowOffsetY'){t[k]=0;return true;}
+      if(k==='shadowColor'){t[k]='transparent';return true;}
+      if((k==='fillStyle'||k==='strokeStyle')&&v&&v.__flat){t[k]=v.solid();return true;}
+      t[k]=v;return true;
+    }
+  });
+}
 var backdropCache=new Map();
 function drawBackdrop(ctx,scene){
   if(!ctx||!scene)return;
-  var key=scene.layout+'|'+scene.w+'|'+scene.h+'|'+scene.bg;
+  var k=1;try{if(ctx.getTransform)k=Math.max(1,Math.min(4,ctx.getTransform().a||1));}catch(e){}
+  var key=scene.layout+'|'+scene.w+'|'+scene.h+'|'+scene.bg+'|'+k;
   if(typeof document!=='undefined'){
     var cached=backdropCache.get(key);
     if(!cached){
       cached=document.createElement('canvas');
-      cached.width=scene.w;cached.height=scene.h;
-      paintBackdrop(cached.getContext('2d'),scene);
+      cached.width=Math.round(scene.w*k);cached.height=Math.round(scene.h*k);
+      var cc=cached.getContext('2d');cc.scale(k,k);
+      paintBackdrop(flat(cc),scene);
       backdropCache.set(key,cached);
       if(backdropCache.size>6) backdropCache.delete(backdropCache.keys().next().value);
     }
-    ctx.drawImage(cached,0,0);
+    ctx.drawImage(cached,0,0,scene.w,scene.h);
     return;
   }
-  paintBackdrop(ctx,scene);
+  paintBackdrop(flat(ctx),scene);
 }
 function paintBackdrop(ctx,scene){
   if(scene.layout==='cd') paintCd(ctx,scene);
@@ -551,6 +583,7 @@ function paintBackdrop(ctx,scene){
 }
 function drawForeground(ctx,scene){
   if(!ctx||!scene)return;
+  ctx=flat(ctx);
   var W=scene.w,H=scene.h,m=layoutMetrics(scene.layout,W,H);
   if(scene.layout==='cd'){
     var sh=m.sheet;
@@ -602,19 +635,7 @@ function drawForeground(ctx,scene){
     bolt(bar.x+bar.w*0.84);
     ctx.restore();
   }else if(scene.layout==='book'){
-    var vg=ctx.createLinearGradient(W*0.42,0,W,0);
-    vg.addColorStop(0,'rgba(0,0,0,0)');
-    vg.addColorStop(0.28,'rgba(8,6,4,.22)');
-    vg.addColorStop(1,'rgba(8,6,4,.66)');
-    ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
-    var tg=ctx.createLinearGradient(0,0,0,H*0.34);
-    tg.addColorStop(0,'rgba(0,0,0,.42)');
-    tg.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.fillStyle=tg;ctx.fillRect(0,0,W*0.72,H*0.36);
-    var bgd=ctx.createLinearGradient(0,H*0.78,0,H);
-    bgd.addColorStop(0,'rgba(0,0,0,0)');
-    bgd.addColorStop(1,'rgba(0,0,0,.5)');
-    ctx.fillStyle=bgd;ctx.fillRect(0,H*0.76,W,H*0.24);
+    // V8：不再在照片上加暗角和渐变
   }else if(scene.layout==='crt'){
     var sc2=m.screen,lw=Math.max(8,W*0.01),rad=Math.max(8,W*0.006);
     ctx.save();
@@ -637,7 +658,7 @@ var API={
   rng:rng,clamp:clamp,rotatePoint:rotatePoint,unrotatePoint:unrotatePoint,
   layoutMetrics:layoutMetrics,build:build,
   resolveFx:resolveFx,applyFxCanvas:applyFxCanvas,
-  drawBackdrop:drawBackdrop,drawForeground:drawForeground
+  drawBackdrop:drawBackdrop,drawForeground:drawForeground,flat:flat
 };
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.StylePoster=API;
 })(this);
