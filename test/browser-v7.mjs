@@ -1,5 +1,5 @@
 /**
- * Headless check: V7.1 UI, five layouts, sharp easel/CRT photos, PNG export.
+ * Headless check (kept from V7.1, updated for V8): five style layouts, sharp easel/CRT photos, PNG export.
  * Run: node test/browser-v7.mjs
  */
 import { spawn } from 'node:child_process';
@@ -111,7 +111,7 @@ try{
   if(!summary.modes[0].startsWith('style:')) throw new Error('style not first: '+summary.modes[0]);
   const v6=['hero','cover','split','stack','type','film','collage','swiss'];
   v6.forEach((id,i)=>{ if(!summary.modes[i+1].startsWith(id+':')) throw new Error('v6 order '+id); });
-  if(!/Poster V7\.1/.test(summary.title)||!/试用版 V7\.1/.test(summary.sub)) throw new Error('version label '+summary.title+' / '+summary.sub);
+  if(!/Poster V8/.test(summary.title)||!/试用版 V8/.test(summary.sub)) throw new Error('version label '+summary.title+' / '+summary.sub);
 
   async function saveShot(name){
     const url = await ev(`document.fonts.ready.then(()=>{render(); return art.toDataURL('image/png');})`);
