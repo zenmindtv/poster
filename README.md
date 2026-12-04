@@ -1,11 +1,11 @@
 # 海报设计 (Poster)
 
-这是海报设计（Poster）V8 的静态网站，发布在 https://poster.zenmind.club 。
+静态网站，正式站 https://poster.zenmind.club （`main` 分支）。
 
-`index.html`、`design-tokens.js`、`photo-frames.js`、`card-md.js`、`style-poster.js` 与 `fonts/` 必须放在仓库根目录并保持在一起。没有构建步骤，Cloudflare Pages 直接发布这些静态文件。
+## V9（`v9` 分支，预览中）
 
-V8 按 `DESIGN.md` 的视觉规矩统一了所有模式：同一套字体（思源宋体、思源黑体、Inter，全部站内自带）、同一套颜色（朱红 #C8452E 是唯一强调色）、8px 网格、三种边框样式，文字和色块不压照片，导出 2 倍 PNG。规矩的数值只在 `design-tokens.js` 里改。
+界面、交互和模板整体改版，说明见 `V9-说明.md`。
 
-`fonts/` 里新加的粗体和 Inter 是 base64 文本（`*.woff2.txt`），页面打开后在后台解码加载；用 file:// 直接打开时这几个字体不加载，标题会用浏览器合成的粗体。
+`index.html`、`app.js`、`core.js`、`templates.js`、`demo.js`、`card-md.js`、`photo-frames.js` 与 `fonts/` 放在仓库根目录、保持在一起。没有构建步骤，Cloudflare Pages 直接发布这些静态文件，本地用 file:// 打开也能用。
 
-测试：`node --test test/*.test.js`（规矩和逻辑测试）。本机有 Chrome 时还可以跑 `node test/browser-v8.mjs`（每个模式和版式的自查、字体加载、2 倍导出）和 `node test/browser-v7.mjs`（风格海报五个版式的旧检查）。
+注意：V9 是按「用新的审美整体重做」的要求做的，和 `DESIGN.md`（V8 视觉规矩）有几处不一致，比如满版照片上可以压标题、提供 8 套配色。是否以 V9 替换 V8、`DESIGN.md` 要不要随之更新，等确认后再合并到 `main`。V8 的 `design-tokens.js`、`style-poster.js`（风格海报模式）和测试在 `main` 分支和 git 历史里都还在。
