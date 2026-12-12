@@ -94,6 +94,23 @@ function photoCanvas(o,photos){
   try{Object.defineProperty(off,'complete',{value:true});Object.defineProperty(off,'naturalWidth',{value:w});Object.defineProperty(off,'naturalHeight',{value:h})}catch(e){}
   return off;
 }
+/* 照片内容（取景 + 滤镜 + 叠色），画在 o 的位置上 */
+function drawPhotoContent(c,o,g){
+  c.filter=filterCss(o.filter,o.filterAmount);c.drawImage(g.img,g.x,g.y,g.w,g.h);c.filter='none';
+  if(o.tint&&HEX.test(o.tint)){const bl=BLENDS.includes(o.blend)?o.blend:'source-over';c.globalCompositeOperation=bl;c.globalAlpha=bl==='source-over'?.35:1;c.fillStyle=o.tint;c.fillRect(o.x,o.y,o.w,o.h);c.globalCompositeOperation='source-over';c.globalAlpha=1}
+}
+/* 单张照片的印刷效果：按「照片 + 取景 + 滤镜 + 印刷参数 + 分辨率」缓存，移动照片不用重算 */
+const printCache=new Map();
+function printedPhoto(o,photos,k,S){
+  if(typeof printImage!=='function'||!o.print||!o.print.on)return null;const g=imageGeometry(o,photos);if(!g)return null;
+  const W=Math.max(1,Math.round(o.w*k)),H=Math.max(1,Math.round(o.h*k));
+  const key=[o.photoId,W,H,o.fit,o.zoom,o.panX,o.panY,o.filter,o.filterAmount,o.tint,o.blend,JSON.stringify(o.print),Math.round(S)].join('|');
+  if(printCache.has(key))return printCache.get(key);
+  const off=document.createElement('canvas');off.width=W;off.height=H;const x=off.getContext('2d');x.fillStyle=o.print.paper;x.fillRect(0,0,W,H);x.scale(W/o.w,H/o.h);x.translate(-o.x,-o.y);drawPhotoContent(x,o,g);
+  const out=printImage(off,o.print,S/1000*k);
+  try{Object.defineProperty(out,'complete',{value:true});Object.defineProperty(out,'naturalWidth',{value:W});Object.defineProperty(out,'naturalHeight',{value:H})}catch(e){}
+  if(printCache.size>40)printCache.delete(printCache.keys().next().value);printCache.set(key,out);return out;
+}
 function drawImage(c,o,photos,opt){
   const fr=frameOk(o.frame),clip=(o.clip&&o.clip!=='none'&&o.clip!=='rect')?clipOk(o.clip):null;
   c.save();
@@ -102,12 +119,13 @@ function drawImage(c,o,photos,opt){
   if(fr==='none'){
     const g=imageGeometry(o,photos);if(!clip){c.beginPath();c.rect(o.x,o.y,o.w,o.h);c.clip()}
     if(!g){if(!(opt&&opt.noPlaceholder))drawPlaceholder(c,o.x,o.y,o.w,o.h,o.role,opt&&opt.darkPlaceholder);c.restore();return}
-    c.filter=filterCss(o.filter,o.filterAmount);c.drawImage(g.img,g.x,g.y,g.w,g.h);c.filter='none';
-    if(o.tint&&HEX.test(o.tint)){const bl=BLENDS.includes(o.blend)?o.blend:'source-over';c.globalCompositeOperation=bl;c.globalAlpha=bl==='source-over'?.35:1;c.fillStyle=o.tint;c.fillRect(o.x,o.y,o.w,o.h);c.globalCompositeOperation='source-over';c.globalAlpha=1}
+    const pr=o.print&&o.print.on&&printedPhoto(o,photos,scaleOf(c),opt&&opt.S||Math.min(o.w,o.h)*2);
+    if(pr)c.drawImage(pr,o.x,o.y,o.w,o.h);else drawPhotoContent(c,o,g);
     c.restore();return;
   }
   c.translate(o.x+o.w/2,o.y+o.h/2);
-  PhotoFrames.drawFramed(c,{w:o.w,h:o.h,frame:fr,seed:Number.isFinite(o.seed)?o.seed:1,bw:o.bw,img:photoCanvas(o,photos),SC:1,tape:true,blur:Math.min(o.w,o.h)*.05,dy:Math.min(o.w,o.h)*.015});
+  const prf=o.print&&o.print.on&&printedPhoto(o,photos,scaleOf(c),opt&&opt.S||Math.min(o.w,o.h)*2);
+  PhotoFrames.drawFramed(c,{w:o.w,h:o.h,frame:fr,seed:Number.isFinite(o.seed)?o.seed:1,bw:o.bw,img:prf||photoCanvas(o,photos),SC:1,tape:true,blur:Math.min(o.w,o.h)*.05,dy:Math.min(o.w,o.h)*.015});
   c.restore();
 }
 function drawText(c,o){const face=mdFont(o),rows=textRows(o,c),op=o.opacity==null?1:o.opacity;
@@ -119,10 +137,15 @@ function drawText(c,o){const face=mdFont(o),rows=textRows(o,c),op=o.opacity==nul
   c.globalAlpha=op;c.drawImage(off,o.x-pad,o.y-pad,w,h);c.globalAlpha=1}
 /* 绘制顺序：底层形状 → 照片 → 盖在照片上的形状（遮罩）→ 文字。同类内部按数组顺序。 */
 function paintOrder(objs){const a=[],b=[],c=[],d=[];for(const o of objs){if(o.hidden)continue;if(o.type==='image')b.push(o);else if(o.type==='text')d.push(o);else if(o.overlay)c.push(o);else a.push(o)}return a.concat(b,c,d)}
+function scaleOf(c){const t=c.getTransform();return Math.max(.01,Math.hypot(t.a,t.b))}
+/* opt.noPrint：拖动过程中先不算整张印刷，松手后再算 */
 function paintScene(c,s,photos,opt){
+  opt=opt||{};const S=Math.min(s.w,s.h),pr=s.print&&s.print.on&&!opt.noPrint&&typeof printImage==='function',keep=pr&&s.print.keepText;
   c.save();c.fillStyle=s.bg;c.fillRect(0,0,s.w,s.h);
-  const dark=luminance(s.bg)<.35;
-  for(const o of paintOrder(s.objects)){c.save();if(o.type==='shape')drawShape(c,o);else if(o.type==='image')drawImage(c,o,photos,Object.assign({darkPlaceholder:dark},opt));else drawText(c,o);c.restore()}
+  const dark=luminance(s.bg)<.35,iopt=Object.assign({darkPlaceholder:dark,S},opt),texts=[];
+  for(const o of paintOrder(s.objects)){if(keep&&o.type==='text'){texts.push(o);continue}c.save();if(o.type==='shape')drawShape(c,o);else if(o.type==='image')drawImage(c,o,photos,iopt);else drawText(c,o);c.restore()}
+  if(pr){const k=scaleOf(c),cv=c.canvas,out=printImage(cv,s.print,S/1000*k);c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(out,0,0);c.restore()}
+  for(const o of texts){c.save();drawText(c,o);c.restore()}
   c.restore();
 }
 function luminance(hex){const m=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(hex||'');if(!m)return .5;const v=[1,2,3].map(i=>{const x=parseInt(m[i],16)/255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]}
@@ -160,7 +183,7 @@ function validateProject(s){
       o.panX=clamp(+o.panX||0,-1,1);o.panY=clamp(+o.panY||0,-1,1);
       if(!FILTER_KEYS.includes(o.filter))o.filter='none';if(!(Number.isFinite(o.filterAmount)&&o.filterAmount>=0&&o.filterAmount<=100))o.filterAmount=100;
       if(!BLENDS.includes(o.blend))o.blend='source-over';if(o.tint&&!HEX.test(o.tint))o.tint=null;
-      o.frame=frameOk(o.frame);if(!Number.isFinite(o.seed))o.seed=newSeed();if(o.clip)o.clip=clipOk(o.clip);if(o.outerShape)o.outerShape=outerOk(o.outerShape);o.rot=Number.isFinite(o.rot)?clamp(o.rot,-180,180):0;
+      o.frame=frameOk(o.frame);if(o.print!==undefined)o.print=typeof sanitizePrint==='function'?sanitizePrint(o.print):undefined;if(!Number.isFinite(o.seed))o.seed=newSeed();if(o.clip)o.clip=clipOk(o.clip);if(o.outerShape)o.outerShape=outerOk(o.outerShape);o.rot=Number.isFinite(o.rot)?clamp(o.rot,-180,180):0;
     }
     if(o.type==='text'){
       if(typeof o.text!=='string'||o.text.length>100000||!Number.isFinite(o.size))bad('文字参数无效');
@@ -169,6 +192,7 @@ function validateProject(s){
     }
     return true;
   });
+  if(sc.print!==undefined)sc.print=typeof sanitizePrint==='function'?sanitizePrint(sc.print):undefined;
   const fromOld=s.version!==9;
   if(fromOld||!TEMPLATES[sc.layout])sc.layout=null;
   if(!PALETTES[sc.palette])sc.palette=null;

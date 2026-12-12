@@ -40,7 +40,14 @@ function redo(){if(!fut.length)return;hist.push(JSON.stringify(S()));st.scene=JS
 /* ---------- 刷新 ---------- */
 let raf=0,thumbsDirty=true;
 function render(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;renderNow()})}
-function renderNow(){const s=S();if(art.width!==s.w||art.height!==s.h){art.width=s.w;art.height=s.h}paintScene(actx,s,allPhotos());fit();drawOverlay()}
+let printT=0;
+/* 预览按屏幕实际像素绘制（导出另外按原尺寸画），网点不会因为缩放产生摩尔纹，编辑也更快 */
+function paintPreview(opt){const s=S(),d=window.devicePixelRatio||1,W=Math.max(1,Math.round(s.w*view.k*d)),H=Math.max(1,Math.round(s.h*view.k*d));
+  if(art.width!==W||art.height!==H){art.width=W;art.height=H}actx.setTransform(W/s.w,0,0,H/s.h,0,0);paintScene(actx,s,allPhotos(),opt);actx.setTransform(1,0,0,1,0,0)}
+function renderNow(){const s=S();fit();
+  const whole=s.print&&s.print.on;paintPreview({noPrint:whole});drawOverlay();
+  /* 整张印刷要逐像素算一遍，先显示原样，停手 0.25 秒后再算印刷版 */
+  clearTimeout(printT);if(whole){hint('印刷效果计算中…');printT=setTimeout(()=>{if(drag&&drag.moved)return;paintPreview();drawOverlay();if($('hint').textContent==='印刷效果计算中…')hint(crop?'拖动照片调整取景 · 滚轮缩放 · 按 Esc 或点外面结束':'')},250)}}
 function changed(structural){render();syncHistory();if(structural){buildInspector();refreshPanes()}else liveInspector();thumbsDirty=true;scheduleThumbs();scheduleSave();syncDoc()}
 function syncDoc(){const s=S(),t=TEMPLATES[s.layout];$('docTpl').textContent=t?t.name:'自定义版面';$('docSize').textContent=(RATIO_LABEL[s.ratio]||s.ratio)+' · '+s.w+'×'+s.h}
 function fit(){const s=S(),r=stage.getBoundingClientRect(),pad=r.width<600?24:64,k=Math.max(.02,Math.min((r.width-pad)/s.w,(r.height-pad)/s.h)),w=Math.round(s.w*k),hh=Math.round(s.h*k),d=window.devicePixelRatio||1;
@@ -135,16 +142,22 @@ function removePhoto(pid){const used=S().objects.filter(o=>o.photoId===pid).leng
 function carryFor(s){const c=collectCarry(s,st.photos.length?st.photos:DEMO);if(st.photos.length)c.photos=c.photos.filter(id=>!isDemo(id));return c}
 async function ensureFonts(s){const need=[...new Set(s.objects.filter(o=>o.type==='text').map(o=>o.font))].filter(f=>{try{return!document.fonts.check('40px "'+f+'"','字')}catch(e){return false}});if(!need.length)return false;await Promise.all(need.map(f=>document.fonts.load('40px "'+f+'"','字Aa').catch(()=>{})));return true}
 async function applyTemplate(id){const s=S(),t=TEMPLATES[id];remember();const carry=carryFor(s);let next=buildTemplateScene(id,s.ratio,null,carry);if(await ensureFonts(next))next=buildTemplateScene(id,s.ratio,null,carry);
-  st.scene=next;sel=null;crop=false;hint('');changed(true);const need=t.photos-carry.photos.length;
+  const swp=printMap(PALETTES[s.palette],PALETTES[next.palette]);next.print=s.print;remapPrint(next.print,swp);next.objects.forEach(o=>{if(o.print&&o.type==='image')remapPrint(o.print,swp)});st.scene=next;sel=null;crop=false;hint('');changed(true);const need=t.photos-carry.photos.length;
   toast('已换成「'+t.name+'」'+(need>0&&st.photos.length?'，还差 '+need+' 张照片，可以从左侧「照片」拖进来':'，改过的文字和照片都保留了'))}
 async function setRatio(r){const s=S();if(s.ratio===r)return;remember();
-  if(s.layout){const carry=carryFor(s);let n=buildTemplateScene(s.layout,r,s.palette,carry);if(await ensureFonts(n))n=buildTemplateScene(s.layout,r,s.palette,carry);n.bg=s.bg;st.scene=n}
+  if(s.layout){const carry=carryFor(s);let n=buildTemplateScene(s.layout,r,s.palette,carry);if(await ensureFonts(n))n=buildTemplateScene(s.layout,r,s.palette,carry);n.bg=s.bg;n.print=s.print;st.scene=n}
   else{const[W,H]=SIZES[r],fx=W/s.w,fy=H/s.h,f=Math.min(fx,fy);s.objects.forEach(o=>{o.x*=fx;o.y*=fy;if(o.type==='text'){o.w*=fx;o.size=clamp(o.size*f,8,600)}else{o.w*=f;o.h*=f}});Object.assign(s,{ratio:r,w:W,h:H})}
   sel=null;crop=false;changed(true)}
+/* 按配色角色换颜色（深→深、强调→强调）；不在旧配色里的颜色（自己挑的）保持不变 */
+function colorMap(oldP,newP){const map={};if(oldP&&newP)['bg','ink','accent','muted','soft'].forEach(k=>{if(!(oldP[k].toLowerCase() in map))map[oldP[k].toLowerCase()]=newP[k]});return c=>(typeof c==='string'&&map[c.toLowerCase()])||c}
+/* 印刷按深浅对应：旧配色里较深的 → 新配色里较深的，较浅的 → 较浅的，强调色 → 强调色 */
+function printMap(oldP,newP){if(!oldP||!newP)return c=>c;const dl=p=>lum(p.bg)>=lum(p.ink)?[p.ink,p.bg]:[p.bg,p.ink],[od,ol]=dl(oldP),[nd,nl]=dl(newP),map={};
+  [[od,nd],[ol,nl],[oldP.accent,newP.accent],[oldP.muted,newP.muted],[oldP.soft,newP.soft]].forEach(([a,b])=>{if(!(a.toLowerCase() in map))map[a.toLowerCase()]=b});return c=>(typeof c==='string'&&map[c.toLowerCase()])||c}
+function remapPrint(c,sw){if(c){c.inks=c.inks.map(sw);c.paper=sw(c.paper);if(lum(c.paper)<.55)c.paper='#f2eee5'}}
 function setPalette(id){const s=S(),nw=PALETTES[id],old=PALETTES[s.palette];remember();
-  if(old){const map={};['bg','ink','accent','muted','soft'].forEach(k=>{if(!(old[k].toLowerCase() in map))map[old[k].toLowerCase()]=nw[k]});const sw=c=>(typeof c==='string'&&map[c.toLowerCase()])||c;s.bg=sw(s.bg);s.objects.forEach(o=>{if(o.color)o.color=sw(o.color);if(o.tint)o.tint=sw(o.tint)})}
+  if(old){const map={};['bg','ink','accent','muted','soft'].forEach(k=>{if(!(old[k].toLowerCase() in map))map[old[k].toLowerCase()]=nw[k]});const sw=c=>(typeof c==='string'&&map[c.toLowerCase()])||c;s.bg=sw(s.bg);const pm=printMap(old,nw),rp=c=>remapPrint(c,pm);rp(s.print);s.objects.forEach(o=>{if(o.color)o.color=sw(o.color);if(o.tint)o.tint=sw(o.tint);rp(o.print)})}
   else{s.bg=nw.bg}s.palette=id;changed(true)}
-async function relayout(){const s=S();if(!s.layout){toast('这个版面来自旧版项目，请先在「模板」里选一个模板',true);return}if(!confirm('恢复模板原来的位置和字号？文字内容、照片和配色会保留。可以撤销。'))return;remember();const carry=carryFor(s);carry.textStyle={};st.scene=buildTemplateScene(s.layout,s.ratio,s.palette,carry);st.scene.bg=s.bg;sel=null;changed(true)}
+async function relayout(){const s=S();if(!s.layout){toast('这个版面来自旧版项目，请先在「模板」里选一个模板',true);return}if(!confirm('恢复模板原来的位置和字号？文字内容、照片和配色会保留。可以撤销。'))return;remember();const carry=carryFor(s);carry.textStyle={};st.scene=buildTemplateScene(s.layout,s.ratio,s.palette,carry);st.scene.bg=s.bg;st.scene.print=s.print;sel=null;changed(true)}
 
 /* ---------- 对象操作 ---------- */
 function addText(){remember();const s=S(),P=PALETTES[s.palette]||PALETTES.paper,o=textObject('双击这里修改文字',s.w*.1,s.h*.45,s.w*.8,Math.min(s.w,s.h)*.06,P.ink,700,'V3 NotoSansSC','left','文字');o.custom=true;s.objects.push(o);sel=o.id;changed(true);const ta=$('iText');if(ta){ta.focus();ta.select()}}
@@ -189,7 +202,7 @@ $('addText').onclick=addText;
 function buildCanvasPane(){const s=S();
   $('ratios').replaceChildren(...Object.keys(SIZES).map(r=>{const[W,H]=SIZES[r],k=28/Math.max(W,H);return h('button',{class:s.ratio===r?'on':'',onclick:()=>setRatio(r)},h('i',{style:`width:${W*k}px;height:${H*k}px`}),RATIO_LABEL[r])}));
   $('pals').replaceChildren(...Object.entries(PALETTES).map(([id,p])=>h('button',{class:s.palette===id?'on':'',onclick:()=>setPalette(id),title:p.name},h('div',{class:'sw',style:'background:'+p.bg},h('span',{style:'background:'+p.ink}),h('span',{style:'background:'+p.accent})),p.name)));
-  $('bg').value=HEX.test(s.bg)?s.bg:'#ffffff'}
+  $('bg').value=HEX.test(s.bg)?s.bg:'#ffffff';$('scenePrint').replaceChildren(printControls(()=>S().print,v=>{S().print=v},'scene'))}
 $('bg').oninput=()=>{beginEdit('bg');S().bg=$('bg').value;render()};$('bg').onchange=()=>{endEdit();changed(false)};
 $('relayout').onclick=relayout;
 
@@ -239,10 +252,29 @@ function imageInspector(I,o){const p=photoById(o.photoId);
   I.append(row('叠色',h('div',{class:'swatches'},h('button',{class:!o.tint?'on':'',style:'background:linear-gradient(135deg,#fff 45%,#d33 46%,#d33 54%,#fff 55%)',title:'不叠色',onclick:()=>{remember();o.tint=null;changed(true)}}),
     ...[...new Set([P.accent,P.ink,P.bg,'#2c64c9','#c8432b'])].map(c=>h('button',{class:o.tint&&o.tint.toLowerCase()===c.toLowerCase()?'on':'',style:'background:'+c,onclick:()=>{remember();o.tint=c;if(!o.blend||o.blend==='source-over')o.blend='multiply';changed(true)}})),tc)));
   if(o.tint)I.append(row('叠色方式',seg([['multiply','正片叠底'],['screen','滤色'],['overlay','叠加'],['source-over','半透明']],o.blend||'multiply',v=>{remember();o.blend=v;changed(true)})));
+  I.append(h('div',{class:'sub'},'印刷'),printControls(()=>o.print,v=>{o.print=v},'photo'));
   I.append(rangeRow('旋转','rot'+o.id,-45,45,1,()=>Math.round(o.rot||0),v=>o.rot=v,v=>Math.round(v)+'°'));
   I.append(h('details',{class:'more'},h('summary',{},'位置与尺寸'),h('div',{class:'in grid2'},numBox('X','x'+o.id,()=>o.x,v=>o.x=v),numBox('Y','y'+o.id,()=>o.y,v=>o.y=v),numBox('宽','w'+o.id,()=>o.w,v=>o.w=Math.max(40,v)),numBox('高','h'+o.id,()=>o.h,v=>o.h=Math.max(40,v))),
-    h('button',{class:'toggle',style:'margin-top:10px',onclick:()=>{remember();Object.assign(o,{fit:'cover',zoom:1,panX:0,panY:0,filter:'none',filterAmount:100,tint:null,blend:'source-over',rot:0});changed(true)}},'重置取景、滤镜与叠色')))}
+    h('button',{class:'toggle',style:'margin-top:10px',onclick:()=>{remember();Object.assign(o,{fit:'cover',zoom:1,panX:0,panY:0,filter:'none',filterAmount:100,tint:null,blend:'source-over',rot:0});delete o.print;changed(true)}},'重置取景、滤镜、叠色与印刷')))}
 function drawFilterThumb(c,o,k,p){const g=c.getContext('2d'),im=p&&imageCache.get(p.src);if(!im){g.fillStyle='#d9d5cc';g.fillRect(0,0,96,96);return}const s=Math.max(96/im.naturalWidth,96/im.naturalHeight),w=im.naturalWidth*s,hh=im.naturalHeight*s;g.filter=filterCss(k,100);g.drawImage(im,(96-w)/2,(96-hh)/2,w,hh);g.filter='none'}
+/* ---------- 印刷效果控件（照片和整张共用） ---------- */
+function printControls(get,set,kind){
+  const cfg=get(),P=pal(),box=h('div',{class:'printbox'});
+  box.append(row(kind==='scene'?'整张印刷':'印刷效果',seg([['off','关'],['mono','单色'],['duo','双色'],['tri','三色'],['news','报纸']],cfg&&cfg.on?cfg.preset:'off',v=>{remember();
+    set(v==='off'?undefined:Object.assign(printDefaults(v,P,kind==='photo'),cfg&&cfg.preset===v?{}:{}));changed(true)})));
+  if(!cfg||!cfg.on){box.append(h('p',{class:'note',style:'margin:-6px 0 14px'},kind==='scene'?'把整张海报做成网点印刷的质感，文字和色块也会一起印。':'只把这张照片做成网点印刷，文字和其他部分不受影响。'));return box}
+  const k=cfg.inks.length,cand=[...new Set([P.ink,P.accent,P.bg,P.muted,...PRINT_RISO,'#1a1a18'].map(c=>c.toLowerCase()))];
+  cfg.inks.forEach((ink,i)=>{const ci=h('input',{type:'color',value:ink,title:'自定义油墨颜色',oninput:()=>{beginEdit('ink'+i);cfg.inks[i]=ci.value;render()},onchange:()=>{endEdit();changed(true)}});
+    box.append(row(k>1?'油墨 '+(i+1)+(i===0?'（暗部）':''):'油墨',h('div',{class:'swatches'},...cand.filter(c=>c!==cfg.paper.toLowerCase()).slice(0,8).map(c=>h('button',{class:ink.toLowerCase()===c?'on':'',style:'background:'+c,title:c,onclick:()=>{remember();cfg.inks[i]=c;changed(true)}})),ci)))});
+  const pc=h('input',{type:'color',value:cfg.paper,title:'自定义纸色',oninput:()=>{beginEdit('paper');cfg.paper=pc.value;render()},onchange:()=>{endEdit();changed(true)}});
+  box.append(row('纸色',h('div',{class:'swatches'},...[...new Set([P.bg,P.ink,'#f2eee5','#ffffff','#e8e2d4','#f6e7d3'].map(c=>c.toLowerCase()))].filter(c=>lum(c)>.55).map(c=>h('button',{class:cfg.paper.toLowerCase()===c?'on':'',style:'background:'+c,title:c,onclick:()=>{remember();cfg.paper=c;changed(true)}})),pc)));
+  const R=(lab,key,min,max,fmt)=>rangeRow(lab,'pr'+key+kind,min,max,1,()=>cfg[key],v=>cfg[key]=v,fmt);
+  box.append(R('网点大小','dot',1,10,v=>v+''),R('浓淡','tone',-50,50,v=>(v>0?'+':'')+v),R('套印错位','misreg',0,10,v=>v+''),R('墨斑与纸纹','grain',0,10,v=>v+''));
+  if(kind==='scene')box.append(h('label',{class:'chk'},h('input',{type:'checkbox',checked:cfg.keepText,onchange:e=>{remember();cfg.keepText=e.target.checked;changed(true)}}),'文字不加网点（更清晰）'));
+  box.append(h('details',{class:'more'},h('summary',{},'网点角度 · 换一种错位'),h('div',{class:'in'},...cfg.inks.map((_,i)=>rangeRow('油墨 '+(i+1)+' 角度','ang'+i+kind,0,90,1,()=>cfg.angles[i],v=>cfg.angles[i]=v,v=>v+'°')),
+    h('button',{class:'toggle',onclick:()=>{remember();cfg.seed=(Math.random()*1e6)|0;changed(true)}},'换一种错位和墨斑'))));
+  return box;
+}
 /* 拖动时只刷新数值，不重建面板 */
 function liveInspector(){const o=cur();if(!o)return;document.querySelectorAll('#insp [data-num]').forEach(i=>{if(document.activeElement===i)return;const k=i.dataset.num[0];const v={x:o.x,y:o.y,w:o.w,h:o.h}[k];if(v!=null)i.value=Math.round(v)});
   const z=document.querySelector('#insp [data-live^="zoom"]');if(z&&o.type==='image'){z.value=o.zoom||1;z.previousSibling.querySelector('b').textContent=(o.zoom||1).toFixed(2)+'×'}

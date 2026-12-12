@@ -27,6 +27,7 @@ function makeBuilder(W,H,P,tpl,carry){
     photo(n,x,y,w,h,o){o=o||{};const p=photoObject(pids[n-1]||null,x,y,w,h,'照片 '+n,{frame:o.frame||'none',rot:o.rot||0});p.slot='photo-'+n;
       if(o.clip){p.clip=o.clip;p.outerShape=o.clip}if(o.filter)p.filter=o.filter;if(o.tint){p.tint=o.tint;p.blend=o.blend||'multiply'}
       const pp=carry.photoProps&&carry.photoProps[p.slot];if(pp&&((pp.filter&&pp.filter!=='none')||pp.tint))for(const k of ['filter','filterAmount','tint','blend'])if(pp[k]!==undefined)p[k]=pp[k];
+      if(pp&&pp.print)p.print=JSON.parse(JSON.stringify(pp.print));
       objs.push(p);return p},
     /* 文字：o = {font,weight,color,align,lh,op,vertical,fillW,maxSize,maxH,bottom,middle} */
     text(slot,x,y,w,size,o){o=o||{};const def=(tpl.defaults&&tpl.defaults[slot]!=null)?tpl.defaults[slot]:(DEFAULTS[slot]!=null?DEFAULTS[slot]:'');
@@ -248,7 +249,7 @@ function collectCarry(s,photos){
   for(const o of s.objects){
     if(o.custom)continue;
     if(o.type==='text'&&o.slot){const edited=o.def===undefined||o.text!==o.def;let t=o.text;if(o.vertical)t=t.replace(/\n/g,'');if(edited)texts[o.slot]=t;else delete texts[o.slot];if(o.styled)style[o.slot]={font:o.font,color:o.color,weight:o.weight,align:o.align,lineHeight:o.lineHeight}}
-    if(o.type==='image'&&o.slot){const n=+o.slot.split('-')[1]||99;order.push([n,o.photoId]);props[o.slot]={filter:o.filter,filterAmount:o.filterAmount,tint:o.tint,blend:o.blend}}
+    if(o.type==='image'&&o.slot){const n=+o.slot.split('-')[1]||99;order.push([n,o.photoId]);props[o.slot]={filter:o.filter,filterAmount:o.filterAmount,tint:o.tint,blend:o.blend,print:o.print}}
   }
   order.sort((a,b)=>a[0]-b[0]);const ids=order.map(x=>x[1]).filter(Boolean);
   for(const p of photos)if(!ids.includes(p.id))ids.push(p.id);

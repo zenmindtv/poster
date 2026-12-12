@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>海报设计 · Poster V9</title>
+<title>海报设计 · Poster V9.1</title>
 <style>
 @font-face{font-family:"Pen Caveat";src:url(fonts/Caveat.woff2) format("woff2");font-weight:400 700;font-display:block}
 @font-face{font-family:"Pen LongCang";src:url(fonts/LongCang.woff2) format("woff2");font-display:block}
@@ -93,6 +93,8 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
 .pals .sw{width:100%;aspect-ratio:1;border-radius:10px;position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);display:flex;align-items:flex-end;justify-content:center;gap:4px;padding-bottom:9px}
 .pals .sw span{width:11px;height:11px;border-radius:50%}
 .pals button.on .sw{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--sel)}
+.chk{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;margin:2px 0 14px;cursor:pointer}.chk input{accent-color:var(--ink);width:16px;height:16px}
+.printbox{padding-bottom:2px}
 .sub{font-size:12px;font-weight:700;margin:20px 0 9px;color:var(--ink)}.sub:first-child{margin-top:0}
 /* 画布 */
 .stage{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background-color:var(--well);background-image:radial-gradient(circle,rgba(60,45,30,.14) 1px,transparent 1.3px);background-size:20px 20px}
@@ -168,7 +170,7 @@ kbd{font:11px ui-monospace,Menlo,monospace;padding:1px 6px;border:1px solid var(
 </style></head><body>
 <div class="loading" id="loading"><i></i>正在载入字体…</div>
 <header class="top">
-  <div class="brand"><i></i>海报设计<small>V9</small></div>
+  <div class="brand"><i></i>海报设计<small>V9.1</small></div>
   <div class="doc"><b id="docTpl">—</b><span class="dot"></span><span id="docSize"></span><span class="dot"></span><span id="saveState">已自动保存</span></div>
   <div class="tb">
     <button class="btn icon" id="undo" title="撤销 (Ctrl+Z)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3L2.5 6.5 6 10"/><path d="M3 6.5h6.5a4 4 0 010 8H7"/></svg></button>
@@ -217,6 +219,7 @@ kbd{font:11px ui-monospace,Menlo,monospace;padding:1px 6px;border:1px solid var(
       <div class="sub">尺寸</div><div class="ratios" id="ratios"></div>
       <div class="sub">配色</div><div class="pals" id="pals"></div>
       <div class="sub">背景色</div><div class="swatches"><input type="color" id="bg"><span class="note" style="margin:0 0 0 6px">只改底色，不动文字</span></div>
+      <div class="sub">印刷质感</div><div id="scenePrint"></div>
       <div class="sub">版面</div><button class="toggle" id="relayout">重新排版（恢复模板位置，保留内容）</button>
     </section>
   </aside>
@@ -232,6 +235,7 @@ kbd{font:11px ui-monospace,Menlo,monospace;padding:1px 6px;border:1px solid var(
 <script src="photo-frames.js"></script>
 <script src="card-md.js"></script>
 <script src="core.js"></script>
+<script src="print.js"></script>
 <script src="templates.js"></script>
 <script src="demo.js"></script>
 <script src="app.js"></script>
