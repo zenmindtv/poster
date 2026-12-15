@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>海报设计 · Poster V9.1</title>
+<title>海报设计 · Poster V9.2</title>
 <style>
 @font-face{font-family:"Pen Caveat";src:url(fonts/Caveat.woff2) format("woff2");font-weight:400 700;font-display:block}
 @font-face{font-family:"Pen LongCang";src:url(fonts/LongCang.woff2) format("woff2");font-display:block}
@@ -42,7 +42,7 @@ button{cursor:pointer}
 /* 主体 */
 .app{display:grid;grid-template-columns:var(--rail) var(--drawer) minmax(0,1fr) var(--insp);height:calc(100vh - var(--top))}
 .rail{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:4px}
-.rail button{width:56px;height:56px;border:0;background:none;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:11px;font-weight:600}
+.rail button{width:56px;height:52px;border:0;background:none;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:11px;font-weight:600}
 .rail button svg{width:20px;height:20px}
 .rail button:hover{background:var(--bg);color:var(--ink)}
 .rail button.on{background:var(--ink);color:#fff}
@@ -95,6 +95,10 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
 .pals button.on .sw{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--sel)}
 .chk{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;margin:2px 0 14px;cursor:pointer}.chk input{accent-color:var(--ink);width:16px;height:16px}
 .printbox{padding-bottom:2px}
+.decos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.decos button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);cursor:grab}
+.decos button:hover{border-color:var(--ink);color:var(--ink)}
+.pals .pgh{grid-column:1/-1;font-size:11px;font-weight:700;color:var(--faint);margin:6px 0 -2px}.pals .pgh:first-child{margin-top:0}
 .sub{font-size:12px;font-weight:700;margin:20px 0 9px;color:var(--ink)}.sub:first-child{margin-top:0}
 /* 画布 */
 .stage{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background-color:var(--well);background-image:radial-gradient(circle,rgba(60,45,30,.14) 1px,transparent 1.3px);background-size:20px 20px}
@@ -170,7 +174,7 @@ kbd{font:11px ui-monospace,Menlo,monospace;padding:1px 6px;border:1px solid var(
 </style></head><body>
 <div class="loading" id="loading"><i></i>正在载入字体…</div>
 <header class="top">
-  <div class="brand"><i></i>海报设计<small>V9.1</small></div>
+  <div class="brand"><i></i>海报设计<small>V9.2</small></div>
   <div class="doc"><b id="docTpl">—</b><span class="dot"></span><span id="docSize"></span><span class="dot"></span><span id="saveState">已自动保存</span></div>
   <div class="tb">
     <button class="btn icon" id="undo" title="撤销 (Ctrl+Z)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3L2.5 6.5 6 10"/><path d="M3 6.5h6.5a4 4 0 010 8H7"/></svg></button>
@@ -192,6 +196,7 @@ kbd{font:11px ui-monospace,Menlo,monospace;padding:1px 6px;border:1px solid var(
   <nav class="rail" id="rail">
     <button data-tab="tpl" class="on"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="6" height="8" rx="1.5"/><rect x="11" y="3" width="6" height="5" rx="1.5"/><rect x="11" y="10" width="6" height="7" rx="1.5"/><rect x="3" y="13" width="6" height="4" rx="1.5"/></svg>模板</button>
     <button data-tab="photos"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="12" rx="2"/><path d="M3 14l4.5-4.5 3 3 2-2L17 15"/><circle cx="13" cy="8" r="1.3"/></svg>照片</button>
+    <button data-tab="deco"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M10 2.5l2.1 4.6 5 .6-3.7 3.4 1 4.9L10 13.5 5.6 16l1-4.9L2.9 7.7l5-.6z"/></svg>装饰</button>
     <button data-tab="text"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 5V3.5h12V5M10 3.5v13M7.5 16.5h5"/></svg>文字</button>
     <button data-tab="canvas"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="2.5" width="12" height="15" rx="1.5"/><circle cx="8" cy="7" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="7" r="1.6"/></svg>画布</button>
   </nav>
@@ -208,6 +213,11 @@ kbd{font:11px ui-monospace,Menlo,monospace;padding:1px 6px;border:1px solid var(
       <input type="file" id="file" accept="image/*" multiple hidden>
       <div class="lib" id="lib"></div>
       <p class="note" id="libNote"></p>
+    </section>
+    <section class="pane" data-pane="deco" hidden>
+      <div class="ph"><h2>装饰</h2><span>点一下或拖到画布上</span></div>
+      <div id="decoGroups"></div>
+      <p class="note">装饰加上去以后可以拖动、四角缩放、改颜色、旋转。换配色时，用到配色里的颜色会跟着变。</p>
     </section>
     <section class="pane" data-pane="text" hidden>
       <div class="ph"><h2>文字</h2><span>按画面从上到下</span></div>
@@ -236,6 +246,7 @@ kbd{font:11px ui-monospace,Menlo,monospace;padding:1px 6px;border:1px solid var(
 <script src="card-md.js"></script>
 <script src="core.js"></script>
 <script src="print.js"></script>
+<script src="motifs.js"></script>
 <script src="templates.js"></script>
 <script src="demo.js"></script>
 <script src="app.js"></script>

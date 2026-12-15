@@ -10,9 +10,9 @@ const FONT_FALLBACK='"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-ser
 const FILTERS=[['none','原图'],['bw','黑白'],['film','胶片'],['warm','暖调'],['cool','冷调'],['vintage','复古'],['fade','褪色'],['soft','柔光'],['contrast','高对比'],['tealorange','青橙']];
 const FILTER_KEYS=FILTERS.map(f=>f[0]);
 const BLENDS=['source-over','multiply','screen','overlay','soft-light','hard-light','darken','lighten'];
-const SHAPE_OK=['rect','circle','triangle','star','heart','diamond','diag'];
-const CLIP_OK=['rect','none','circle','triangle','diamond','diag'];
-const OUTER_OK=['free','square','landscape','portrait','circle','diamond'];
+const SHAPE_OK=['rect','circle','triangle','star','heart','diamond','diag','arch','motif'];
+const CLIP_OK=['rect','none','circle','triangle','diamond','diag','heart','arch'];
+const OUTER_OK=['free','square','landscape','portrait','circle','diamond','heart','arch'];
 const FRAMES=(typeof PhotoFrames!=='undefined'&&PhotoFrames.FRAMES)?PhotoFrames.FRAMES:[['none','无边框']];
 const FRAME_KEYS=FRAMES.map(f=>f[0]);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -69,12 +69,16 @@ function shapePath(c,shape,x,y,w,h){
   else if(shape==='triangle'){c.moveTo(cx,y);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.closePath()}
   else if(shape==='diamond'){c.moveTo(cx,y);c.lineTo(x+w,cy);c.lineTo(cx,y+h);c.lineTo(x,cy);c.closePath()}
   else if(shape==='diag'){c.moveTo(x,y);c.lineTo(x+w,y);c.lineTo(x,y+h);c.closePath()}
+  else if(shape==='arch'){const r=Math.min(w/2,h);c.moveTo(x,y+h);c.lineTo(x,y+r);c.arc(cx,y+r,w/2,Math.PI,0);c.lineTo(x+w,y+h);c.closePath()}
   else if(shape==='star'){const ro=Math.min(w,h)/2,ri=ro*.42;for(let i=0;i<10;i++){const r=i%2?ri:ro,a=-Math.PI/2+i*Math.PI/5;i?c.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r):c.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}c.closePath()}
   else if(shape==='heart'){c.moveTo(cx,y+h*.32);c.bezierCurveTo(cx,y+h*.08,x+w*.08,y-h*.02,x+w*.08,y+h*.28);c.bezierCurveTo(x+w*.08,y+h*.52,cx,y+h*.72,cx,y+h*.95);c.bezierCurveTo(cx,y+h*.72,x+w*.92,y+h*.52,x+w*.92,y+h*.28);c.bezierCurveTo(x+w*.92,y-h*.02,cx,y+h*.08,cx,y+h*.32);c.closePath()}
   else c.rect(x,y,w,h);
 }
 function drawShape(c,o){
+  if(o.shape==='motif'){if(typeof drawMotif==='function')drawMotif(c,o);return}
   c.globalAlpha=o.opacity==null?1:o.opacity;
+  /* 描边线框（节日模板的边框）：line = 线宽，dash = 虚线，r = 圆角 */
+  if(o.line>0){c.strokeStyle=o.color||'#000';c.lineWidth=o.line;if(Array.isArray(o.dash))c.setLineDash(o.dash);if(o.r>0&&(o.shape||'rect')==='rect'){c.beginPath();c.roundRect?c.roundRect(o.x,o.y,o.w,o.h,o.r):c.rect(o.x,o.y,o.w,o.h)}else shapePath(c,SHAPE_OK.includes(o.shape)?o.shape:'rect',o.x,o.y,o.w,o.h);c.stroke();c.setLineDash([]);return}
   if(Array.isArray(o.grad)&&o.grad.length>=2){const g=o.gradDir==='h'?c.createLinearGradient(o.x,0,o.x+o.w,0):c.createLinearGradient(0,o.y,0,o.y+o.h);o.grad.forEach((col,i)=>g.addColorStop(i/(o.grad.length-1),col));c.fillStyle=g}
   else c.fillStyle=o.color||'#000';
   shapePath(c,SHAPE_OK.includes(o.shape)?o.shape:'rect',o.x,o.y,o.w,o.h);c.fill();
@@ -151,13 +155,14 @@ function paintScene(c,s,photos,opt){
 function luminance(hex){const m=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(hex||'');if(!m)return .5;const v=[1,2,3].map(i=>{const x=parseInt(m[i],16)/255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]}
 
 /* ---------- 外框形状 ---------- */
-function inferOuterShape(o){if(o.outerShape&&OUTER_OK.includes(o.outerShape))return o.outerShape;if(o.clip==='circle')return 'circle';if(o.clip==='diamond')return 'diamond';return 'free'}
+function inferOuterShape(o){if(o.outerShape&&OUTER_OK.includes(o.outerShape))return o.outerShape;if(['circle','diamond','heart','arch'].includes(o.clip))return o.clip;return 'free'}
 function applyOuterShape(o,shape){shape=outerOk(shape);const cx=o.x+o.w/2,cy=o.y+o.h/2,area=Math.sqrt(Math.max(1,o.w*o.h)),side=Math.max(40,Math.min(o.w,o.h));
   if(shape==='square'){o.w=o.h=side;o.clip='none'}
   else if(shape==='landscape'){o.w=Math.max(40,area*Math.sqrt(4/3));o.h=o.w*3/4;o.clip='none'}
   else if(shape==='portrait'){o.h=Math.max(40,area*Math.sqrt(4/3));o.w=o.h*3/4;o.clip='none'}
-  else if(shape==='circle'||shape==='diamond'){o.w=o.h=side;o.clip=shape;o.frame='none'}
-  else if(o.clip==='circle'||o.clip==='diamond')o.clip='none';
+  else if(shape==='circle'||shape==='diamond'||shape==='heart'){o.w=o.h=side;o.clip=shape;o.frame='none'}
+  else if(shape==='arch'){o.h=Math.max(40,area*Math.sqrt(4/3));o.w=o.h*3/4;o.clip='arch';o.frame='none'}
+  else if(['circle','diamond','heart','arch'].includes(o.clip))o.clip='none';
   o.outerShape=shape;o.x=cx-o.w/2;o.y=cy-o.h/2}
 
 /* ---------- 项目校验（V9，兼容 V1–V8 结构） ---------- */
@@ -175,7 +180,9 @@ function validateProject(s){
   sc.objects=sc.objects.filter(o=>{
     if(!o||typeof o.id!=='string'||oids.has(o.id)||!['image','text','shape'].includes(o.type)||!['x','y','w'].every(k=>Number.isFinite(o[k])&&Math.abs(o[k])<=1e5))bad('对象格式无效');
     oids.add(o.id);
-    if(o.type==='shape'){if(!Number.isFinite(o.h))bad('形状参数无效');if(!SHAPE_OK.includes(o.shape))o.shape='rect';if(o.accent&&s.version<9)return false;/* 旧版自动点缀色块不再导入 */}
+    if(o.type==='shape'){if(!Number.isFinite(o.h))bad('形状参数无效');if(!SHAPE_OK.includes(o.shape))o.shape='rect';if(o.accent&&s.version<9)return false;/* 旧版自动点缀色块不再导入 */
+      if(o.shape==='motif'){if(typeof MOTIFS==='undefined'||!MOTIFS[o.motif])return false;o.colors=(Array.isArray(o.colors)?o.colors:[]).filter(c=>HEX.test(c)).slice(0,6);o.rot=Number.isFinite(o.rot)?clamp(o.rot,-180,180):0;o.seed=Number.isFinite(o.seed)?o.seed:7}
+      if(o.line!==undefined)o.line=Number.isFinite(o.line)?clamp(o.line,0,200):0;if(o.dash!==undefined&&!(Array.isArray(o.dash)&&o.dash.length<=4&&o.dash.every(Number.isFinite)))delete o.dash;if(o.r!==undefined)o.r=Number.isFinite(o.r)?clamp(o.r,0,2000):0}
     if(o.type==='image'){
       if(o.photoId&&!ids.has(o.photoId))o.photoId=null;
       if(!Number.isFinite(o.h)||o.h<40||o.h>8000)bad('图片尺寸无效');

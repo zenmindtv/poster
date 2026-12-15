@@ -13,6 +13,7 @@ const obj=id=>id&&S().objects.find(o=>o.id===id);
 const cur=()=>obj(sel);
 const isDemo=id=>typeof id==='string'&&id.startsWith('demo-');
 const photoById=id=>allPhotos().find(p=>p.id===id);
+const isDeco=o=>o&&o.type==='shape'&&o.shape==='motif';
 const slotNo=o=>+(String(o.slot||'').split('-')[1])||99;
 
 /* ---------- 小工具 ---------- */
@@ -56,7 +57,7 @@ function fit(){const s=S(),r=stage.getBoundingClientRect(),pad=r.width<600?24:64
 new ResizeObserver(()=>{if(S())renderNow()}).observe(stage);
 
 /* ---------- 选框与参考线 ---------- */
-function handles(o){const b=bounds(o);if(o.type==='image')return[['nw',b.x,b.y],['ne',b.x+b.w,b.y],['sw',b.x,b.y+b.h],['se',b.x+b.w,b.y+b.h]];return[['e',b.x+b.w,b.y+b.h/2],['se',b.x+b.w,b.y+b.h]]}
+function handles(o){const b=bounds(o);if(o.type==='image'||isDeco(o))return[['nw',b.x,b.y],['ne',b.x+b.w,b.y],['sw',b.x,b.y+b.h],['se',b.x+b.w,b.y+b.h]];return[['e',b.x+b.w,b.y+b.h/2],['se',b.x+b.w,b.y+b.h]]}
 function drawOverlay(){
   const d=window.devicePixelRatio||1,k=view.k*d,px=1/k,s=S();octx.setTransform(1,0,0,1,0,0);octx.clearRect(0,0,ov.width,ov.height);octx.setTransform(k,0,0,k,0,0);
   octx.strokeStyle=GUIDE;octx.lineWidth=d*px;for(const g of guides){octx.beginPath();if(g.x!=null){octx.moveTo(g.x,0);octx.lineTo(g.x,s.h)}else{octx.moveTo(0,g.y);octx.lineTo(s.w,g.y)}octx.stroke()}
@@ -71,13 +72,14 @@ function drawOverlay(){
 
 /* ---------- 画布指针交互 ---------- */
 function pt(e){const r=ov.getBoundingClientRect();return{x:(e.clientX-r.left)/view.k,y:(e.clientY-r.top)/view.k}}
-function hitTest(p){return paintOrder(S().objects).filter(o=>o.type!=='shape').reverse().find(o=>{const b=bounds(o);return p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h})}
+/* 铺在最底下的背景装饰（彩纸屑、细雨、远山）不参与画布点选，免得点空白处选中它们；从右侧列表选 */
+function hitTest(p){return paintOrder(S().objects).filter(o=>o.type!=='shape'||(isDeco(o)&&o.overlay)).reverse().find(o=>{const b=bounds(o);return p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h})}
 function hitImage(p){return paintOrder(S().objects).filter(o=>o.type==='image').reverse().find(o=>{const b=bounds(o);return p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h})}
 function handleAt(p){const o=cur();if(!o||crop)return null;const t=11/view.k;return handles(o).find(hd=>Math.abs(p.x-hd[1])<t&&Math.abs(p.y-hd[2])<t)||null}
 const CURSOR={nw:'nwse-resize',se:'nwse-resize',ne:'nesw-resize',sw:'nesw-resize',e:'ew-resize'};
 function snap(o,a,dx,dy){
   const s=S(),thr=7/view.k,b0=bounds(Object.assign({},o,{x:a.x+dx,y:a.y+dy})),xs=[0,s.w/2,s.w],ys=[0,s.h/2,s.h];
-  for(const q of s.objects){if(q.id===o.id||q.type==='shape'||q.hidden)continue;const b=bounds(q);xs.push(b.x,b.x+b.w/2,b.x+b.w);ys.push(b.y,b.y+b.h/2,b.y+b.h)}
+  for(const q of s.objects){if(q.id===o.id||(q.type==='shape'&&!isDeco(q))||q.hidden)continue;const b=bounds(q);xs.push(b.x,b.x+b.w/2,b.x+b.w);ys.push(b.y,b.y+b.h/2,b.y+b.h)}
   const best=(edges,targets)=>{let r=null;for(const e of edges)for(const t of targets){const d=t-e;if(Math.abs(d)<thr&&(!r||Math.abs(d)<Math.abs(r.d)))r={d,t}}return r};
   const bx=best([b0.x,b0.x+b0.w/2,b0.x+b0.w],xs),by=best([b0.y,b0.y+b0.h/2,b0.y+b0.h],ys);guides=[];
   if(bx){dx+=bx.d;guides.push({x:bx.t})}if(by){dy+=by.d;guides.push({y:by.t})}return[dx,dy]}
@@ -94,7 +96,7 @@ ov.addEventListener('pointermove',e=>{const p=pt(e);
   else if(drag.act==='pan'){const g=imageGeometry(a,allPhotos());if(g){const spx=Math.max(1,g.w-a.w),spy=Math.max(1,g.h-a.h);o.panX=clamp(a.panX+dx/(spx/2),-1,1);o.panY=clamp(a.panY+dy/(spy/2),-1,1)}ov.style.cursor='grabbing'}
   else if(o.type==='text'){if(drag.act==='e')o.w=Math.max(40,a.w+dx);else{const f=Math.max(.15,(a.w+dx)/a.w);o.size=clamp(Math.round(a.size*f),8,600);o.w=a.w*f}}
   else{/* 照片四角缩放；方/圆/菱或按住 Shift 保持比例 */
-    const lock=e.shiftKey||['square','circle','diamond','landscape','portrait'].includes(o.outerShape);let x0=a.x,y0=a.y,x1=a.x+a.w,y1=a.y+a.h;const n=drag.act;
+    const lock=e.shiftKey||isDeco(o)||['square','circle','diamond','landscape','portrait','heart','arch'].includes(o.outerShape);let x0=a.x,y0=a.y,x1=a.x+a.w,y1=a.y+a.h;const n=drag.act;
     if(n.includes('w'))x0+=dx;if(n.includes('e'))x1+=dx;if(n.includes('n'))y0+=dy;if(n.includes('s'))y1+=dy;
     let w=Math.max(40,x1-x0),hh=Math.max(40,y1-y0);if(lock){const f=Math.max(w/a.w,hh/a.h);w=a.w*f;hh=a.h*f}
     o.w=w;o.h=hh;o.x=n.includes('w')?a.x+a.w-w:a.x;o.y=n.includes('n')?a.y+a.h-hh:a.y}
@@ -110,11 +112,12 @@ function toggleCrop(){const o=cur();if(!o||o.type!=='image')return;crop=!crop;hi
 
 /* ---------- 拖放：文件 / 素材库照片 ---------- */
 let dragDepth=0;
-const dtKind=e=>{const t=[...(e.dataTransfer&&e.dataTransfer.types||[])];return t.includes('application/x-poster-photo')?'lib':t.includes('Files')?'file':null};
+const dtKind=e=>{const t=[...(e.dataTransfer&&e.dataTransfer.types||[])];return t.includes('application/x-poster-motif')?'motif':t.includes('application/x-poster-photo')?'lib':t.includes('Files')?'file':null};
 stage.addEventListener('dragenter',e=>{if(!dtKind(e))return;e.preventDefault();dragDepth++;stage.classList.add('drop-on')});
 stage.addEventListener('dragleave',()=>{if(--dragDepth<=0){dragDepth=0;stage.classList.remove('drop-on');hover=null;drawOverlay()}});
 stage.addEventListener('dragover',e=>{if(!dtKind(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy';const t=hitImage(pt(e));const nh=t&&t.id;if(nh!==hover){hover=nh;drawOverlay()}});
 stage.addEventListener('drop',e=>{const k=dtKind(e);if(!k)return;e.preventDefault();dragDepth=0;stage.classList.remove('drop-on');hover=null;const p=pt(e),t=hitImage(p);
+  if(k==='motif'){const kind=e.dataTransfer.getData('application/x-poster-motif');if(MOTIFS[kind])addMotif(kind,p);return}
   if(k==='lib'){const pid=e.dataTransfer.getData('application/x-poster-photo');if(!photoById(pid))return;remember();if(t){t.photoId=pid;sel=t.id;toast('已替换照片')}else{addPhotoObject(pid,p);toast('已把照片放到画布上')}changed(true)}
   else loadFiles([...e.dataTransfer.files],t)});
 window.addEventListener('dragover',e=>{if(dtKind(e))e.preventDefault()});window.addEventListener('drop',e=>{if(dtKind(e))e.preventDefault()});
@@ -155,7 +158,7 @@ function printMap(oldP,newP){if(!oldP||!newP)return c=>c;const dl=p=>lum(p.bg)>=
   [[od,nd],[ol,nl],[oldP.accent,newP.accent],[oldP.muted,newP.muted],[oldP.soft,newP.soft]].forEach(([a,b])=>{if(!(a.toLowerCase() in map))map[a.toLowerCase()]=b});return c=>(typeof c==='string'&&map[c.toLowerCase()])||c}
 function remapPrint(c,sw){if(c){c.inks=c.inks.map(sw);c.paper=sw(c.paper);if(lum(c.paper)<.55)c.paper='#f2eee5'}}
 function setPalette(id){const s=S(),nw=PALETTES[id],old=PALETTES[s.palette];remember();
-  if(old){const map={};['bg','ink','accent','muted','soft'].forEach(k=>{if(!(old[k].toLowerCase() in map))map[old[k].toLowerCase()]=nw[k]});const sw=c=>(typeof c==='string'&&map[c.toLowerCase()])||c;s.bg=sw(s.bg);const pm=printMap(old,nw),rp=c=>remapPrint(c,pm);rp(s.print);s.objects.forEach(o=>{if(o.color)o.color=sw(o.color);if(o.tint)o.tint=sw(o.tint);rp(o.print)})}
+  if(old){const map={};['bg','ink','accent','muted','soft'].forEach(k=>{if(!(old[k].toLowerCase() in map))map[old[k].toLowerCase()]=nw[k]});const sw=c=>(typeof c==='string'&&map[c.toLowerCase()])||c;s.bg=sw(s.bg);const pm=printMap(old,nw),rp=c=>remapPrint(c,pm);rp(s.print);s.objects.forEach(o=>{if(o.color)o.color=sw(o.color);if(o.tint)o.tint=sw(o.tint);if(Array.isArray(o.colors))o.colors=o.colors.map(sw);rp(o.print)})}
   else{s.bg=nw.bg}s.palette=id;changed(true)}
 async function relayout(){const s=S();if(!s.layout){toast('这个版面来自旧版项目，请先在「模板」里选一个模板',true);return}if(!confirm('恢复模板原来的位置和字号？文字内容、照片和配色会保留。可以撤销。'))return;remember();const carry=carryFor(s);carry.textStyle={};st.scene=buildTemplateScene(s.layout,s.ratio,s.palette,carry);st.scene.bg=s.bg;st.scene.print=s.print;sel=null;changed(true)}
 
@@ -168,7 +171,7 @@ function reorder(d){const a=S().objects,o=cur();if(!o)return;const same=a.filter
 /* ---------- 左侧面板 ---------- */
 document.querySelectorAll('#rail button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 function setTab(t){tab=t;document.querySelectorAll('#rail button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.pane!==t);refreshPanes();if(t==='tpl')scheduleThumbs(0)}
-function refreshPanes(){if(tab==='photos')buildLib();if(tab==='text')buildTextList();if(tab==='canvas')buildCanvasPane();if(tab==='tpl')markTpl()}
+function refreshPanes(){if(tab==='deco')buildDecoPane();if(tab==='photos')buildLib();if(tab==='text')buildTextList();if(tab==='canvas')buildCanvasPane();if(tab==='tpl')markTpl()}
 /* 模板 */
 $('tplCats').append(...TEMPLATE_CATS.map(([id,n])=>h('button',{class:id===cat?'on':'',onclick:e=>{cat=id;[...$('tplCats').children].forEach(c=>c.classList.toggle('on',c===e.currentTarget));buildTplGrid()}},n)));
 const thumbCv={};
@@ -201,7 +204,8 @@ $('addText').onclick=addText;
 /* 画布 */
 function buildCanvasPane(){const s=S();
   $('ratios').replaceChildren(...Object.keys(SIZES).map(r=>{const[W,H]=SIZES[r],k=28/Math.max(W,H);return h('button',{class:s.ratio===r?'on':'',onclick:()=>setRatio(r)},h('i',{style:`width:${W*k}px;height:${H*k}px`}),RATIO_LABEL[r])}));
-  $('pals').replaceChildren(...Object.entries(PALETTES).map(([id,p])=>h('button',{class:s.palette===id?'on':'',onclick:()=>setPalette(id),title:p.name},h('div',{class:'sw',style:'background:'+p.bg},h('span',{style:'background:'+p.ink}),h('span',{style:'background:'+p.accent})),p.name)));
+  const palBtn=([id,p])=>h('button',{class:s.palette===id?'on':'',onclick:()=>setPalette(id),title:p.name},h('div',{class:'sw',style:'background:'+p.bg},h('span',{style:'background:'+p.ink}),h('span',{style:'background:'+p.accent})),p.name);
+  $('pals').replaceChildren(...PALETTE_GROUPS.flatMap(([g,ids])=>[h('div',{class:'pgh'},g),...ids.map(id=>palBtn([id,PALETTES[id]]))]));
   $('bg').value=HEX.test(s.bg)?s.bg:'#ffffff';$('scenePrint').replaceChildren(printControls(()=>S().print,v=>{S().print=v},'scene'))}
 $('bg').oninput=()=>{beginEdit('bg');S().bg=$('bg').value;render()};$('bg').onchange=()=>{endEdit();changed(false)};
 $('relayout').onclick=relayout;
@@ -213,12 +217,12 @@ function rangeRow(label,...a){const r=range(...a);return h('div',{class:'row'},h
 function seg(items,value,on){return h('div',{class:'seg'},...items.map(([v,lab,ttl])=>{const b=h('button',{class:v===value?'on':'',title:ttl||'',onclick:()=>on(v)});if(typeof lab==='string'&&lab.startsWith('<svg'))b.innerHTML=lab;else b.textContent=lab;return b}))}
 function numBox(label,key,get,set){const i=h('input',{type:'number',value:Math.round(get()),oninput:()=>{const v=+i.value;if(!Number.isFinite(v))return;beginEdit(key);set(v);render()},onchange:()=>{endEdit();changed(false)}});i.dataset.num=key;return h('div',{},h('label',{},label),i)}
 function headActions(){return[h('button',{title:'上移一层',html:ICON.up,onclick:()=>reorder(1)}),h('button',{title:'下移一层',html:ICON.down,onclick:()=>reorder(-1)}),h('button',{title:'复制 (Ctrl+D)',html:ICON.copy,onclick:duplicate}),h('button',{class:'del',title:'删除 (Delete)',html:ICON.del,onclick:removeSel})]}
-function buildInspector(){const I=$('insp'),o=cur();I.replaceChildren();if(!o){emptyInspector(I);return}if(o.type==='text')textInspector(I,o);else imageInspector(I,o)}
+function buildInspector(){const I=$('insp'),o=cur();I.replaceChildren();if(!o){emptyInspector(I);return}if(o.type==='text')textInspector(I,o);else if(isDeco(o))decoInspector(I,o);else imageInspector(I,o)}
 function emptyInspector(I){const s=S(),t=TEMPLATES[s.layout];
   I.append(h('div',{class:'ih'},h('h2',{},t?t.name:'自定义版面')));
   if(t)I.append(h('div',{class:'tip'},t.tip));
-  I.append(h('div',{class:'sub'},'画面里的内容'),h('div',{class:'layers'},...paintOrder(s.objects).filter(o=>o.type!=='shape').reverse().map(o=>{const p=o.type==='image'&&photoById(o.photoId);
-    return h('button',{onclick:()=>{sel=o.id;crop=false;changed(true)},onmouseenter:()=>{hover=o.id;drawOverlay()},onmouseleave:()=>{hover=null;drawOverlay()}},h('span',{class:'k'},p?h('img',{src:p.src}):(o.type==='image'?'▢':'字')),h('span',{class:'t'},h('b',{},o.role||'对象'),h('span',{},o.type==='text'?o.text.replace(/\s+/g,' ').slice(0,24):(p?p.name:'空照片框'))))})));
+  I.append(h('div',{class:'sub'},'画面里的内容'),h('div',{class:'layers'},...paintOrder(s.objects).filter(o=>o.type!=='shape'||isDeco(o)).reverse().map(o=>{const p=o.type==='image'&&photoById(o.photoId);
+    return h('button',{onclick:()=>{sel=o.id;crop=false;changed(true)},onmouseenter:()=>{hover=o.id;drawOverlay()},onmouseleave:()=>{hover=null;drawOverlay()}},h('span',{class:'k'},p?h('img',{src:p.src}):isDeco(o)?motifThumb(o.motif,o.colors,30):(o.type==='image'?'▢':'字')),h('span',{class:'t'},h('b',{},o.role||'对象'),h('span',{},o.type==='text'?o.text.replace(/\s+/g,' ').slice(0,24):isDeco(o)?'装饰':(p?p.name:'空照片框'))))})));
   I.append(h('div',{class:'sub'},'快捷操作'),h('div',{class:'keys',html:'<span>拖动</span><span>移动，自动对齐（按住 Alt 不吸附）</span><span>双击文字</span><span>直接改字</span><span>双击照片</span><span>调整取景</span><span><kbd>←↑→↓</kbd></span><span>微调，Shift 每次 10</span><span><kbd>Ctrl</kbd> <kbd>D</kbd></span><span>复制</span><span><kbd>Delete</kbd></span><span>删除</span><span><kbd>Ctrl</kbd> <kbd>Z</kbd></span><span>撤销</span>'}))}
 function pal(){return PALETTES[S().palette]||PALETTES.paper}
 function textInspector(I,o){const P=pal(),ch=(k,v)=>{remember();o[k]=v;o.styled=true;changed(true)};
@@ -243,8 +247,8 @@ function imageInspector(I,o){const p=photoById(o.photoId);
   I.append(h('div',{class:'row'},h('button',{class:'toggle'+(crop?' on':''),onclick:toggleCrop},crop?'完成取景':'调整取景（拖动照片内部）')));
   I.append(row('显示',seg([['cover','填满'],['contain','完整']],o.fit||'cover',v=>{remember();o.fit=v;changed(true)})));
   I.append(rangeRow('放大','zoom'+o.id,1,5,.01,()=>o.zoom||1,v=>o.zoom=v,v=>v.toFixed(2)+'×'));
-  I.append(row('外框形状',seg([['free','自由'],['square','方'],['landscape','横'],['portrait','竖'],['circle','圆'],['diamond','菱']],inferOuterShape(o),v=>{remember();applyOuterShape(o,v);changed(true)})));
-  if(!(o.clip==='circle'||o.clip==='diamond'))I.append(row('边框',h('div',{class:'frames'},...FRAMES.map(([k,n])=>h('button',{class:frameOk(o.frame)===k?'on':'',onclick:()=>{remember();o.frame=k;changed(true)}},n.replace('＋','+'))))));
+  I.append(row('外框形状',seg([['free','自由'],['square','方'],['landscape','横'],['portrait','竖'],['circle','圆'],['diamond','菱'],['heart','心'],['arch','拱']],inferOuterShape(o),v=>{remember();applyOuterShape(o,v);changed(true)})));
+  if(!['circle','diamond','heart','arch'].includes(o.clip))I.append(row('边框',h('div',{class:'frames'},...FRAMES.map(([k,n])=>h('button',{class:frameOk(o.frame)===k?'on':'',onclick:()=>{remember();o.frame=k;changed(true)}},n.replace('＋','+'))))));
   const fl=h('div',{class:'filters'},...FILTERS.map(([k,n])=>{const c=h('canvas',{width:96,height:96});drawFilterThumb(c,o,k,p);return h('button',{class:(o.filter||'none')===k?'on':'',onclick:()=>{remember();o.filter=k;changed(true)}},c,n)}));
   I.append(row('滤镜',fl));
   if(o.filter&&o.filter!=='none')I.append(rangeRow('滤镜强度','fa'+o.id,0,100,1,()=>o.filterAmount==null?100:o.filterAmount,v=>o.filterAmount=v,v=>Math.round(v)+'%'));
@@ -257,6 +261,28 @@ function imageInspector(I,o){const p=photoById(o.photoId);
   I.append(h('details',{class:'more'},h('summary',{},'位置与尺寸'),h('div',{class:'in grid2'},numBox('X','x'+o.id,()=>o.x,v=>o.x=v),numBox('Y','y'+o.id,()=>o.y,v=>o.y=v),numBox('宽','w'+o.id,()=>o.w,v=>o.w=Math.max(40,v)),numBox('高','h'+o.id,()=>o.h,v=>o.h=Math.max(40,v))),
     h('button',{class:'toggle',style:'margin-top:10px',onclick:()=>{remember();Object.assign(o,{fit:'cover',zoom:1,panX:0,panY:0,filter:'none',filterAmount:100,tint:null,blend:'source-over',rot:0});delete o.print;changed(true)}},'重置取景、滤镜、叠色与印刷')))}
 function drawFilterThumb(c,o,k,p){const g=c.getContext('2d'),im=p&&imageCache.get(p.src);if(!im){g.fillStyle='#d9d5cc';g.fillRect(0,0,96,96);return}const s=Math.max(96/im.naturalWidth,96/im.naturalHeight),w=im.naturalWidth*s,hh=im.naturalHeight*s;g.filter=filterCss(k,100);g.drawImage(im,(96-w)/2,(96-hh)/2,w,hh);g.filter='none'}
+/* ---------- 装饰图案 ---------- */
+const motifThumbCache={};
+function motifThumb(kind,colors,size){const m=MOTIFS[kind];if(!m)return '';const key=kind+(colors||[]).join()+size,d=window.devicePixelRatio||1;
+  const cv=h('canvas',{width:Math.round(size*d),height:Math.round(size*d)});cv.style.width=cv.style.height=size+'px';const g=cv.getContext('2d'),ar=m.ar,w=ar>=1?size*.86:size*.86*ar,hh=w/ar;
+  g.scale(d,d);const cs=colors||m.colors;if(cs.every(c=>lum(c)>.82)){g.fillStyle='#3a4a42';g.beginPath();g.roundRect?g.roundRect(2,2,size-4,size-4,size*.18):g.rect(2,2,size-4,size-4);g.fill()}
+  drawMotif(g,{motif:kind,x:(size-w)/2,y:(size-hh)/2,w,h:hh,colors:cs,seed:7});return cv}
+function addMotif(kind,p){const s=S(),m=MOTIFS[kind],w=Math.min(s.w,s.h)*(m.ar>2?.6:.26),hh=w/m.ar;remember();
+  const o={id:uid(),type:'shape',shape:'motif',motif:kind,role:m.name,x:(p?p.x:s.w/2)-w/2,y:(p?p.y:s.h/2)-hh/2,w,h:hh,colors:m.colors.slice(),opacity:1,rot:0,seed:(Math.random()*1e6)|0,overlay:true,deco:true,custom:true};
+  s.objects.push(o);sel=o.id;changed(true);toast('已添加「'+m.name+'」，拖动摆放，四角缩放')}
+function buildDecoPane(){if($('decoGroups').childElementCount)return;
+  $('decoGroups').replaceChildren(...MOTIF_GROUPS.flatMap(([g,keys])=>[h('div',{class:'sub'},g),h('div',{class:'decos'},...keys.map(k=>h('button',{title:MOTIFS[k].name+'（点一下加到画面中间，或拖到画布上）',draggable:true,
+    ondragstart:e=>{e.dataTransfer.setData('application/x-poster-motif',k);e.dataTransfer.effectAllowed='copy'},onclick:()=>addMotif(k)},motifThumb(k,null,56),h('span',{},MOTIFS[k].name))))]))}
+function decoInspector(I,o){const P=pal(),m=MOTIFS[o.motif];
+  I.append(h('div',{class:'ih'},h('span',{class:'tag'},'装饰'),h('h2',{},m?m.name:'装饰'),...headActions()));
+  const cand=[...new Set([P.ink,P.accent,P.bg,P.muted,'#ffffff','#d8352a','#e9bd5c','#2f6b45','#f07a8a','#5cb8c9','#f5b83d'].map(c=>c.toLowerCase()))];
+  (o.colors&&o.colors.length?o.colors:m.colors.slice()).forEach((col,i)=>{if(!o.colors||!o.colors.length)o.colors=m.colors.slice();
+    const ci=h('input',{type:'color',value:HEX.test(o.colors[i])?o.colors[i]:'#000000',oninput:()=>{beginEdit('mc'+i+o.id);o.colors[i]=ci.value;render()},onchange:()=>{endEdit();changed(true)}});
+    I.append(row(m.colors.length>1?'颜色 '+(i+1):'颜色',h('div',{class:'swatches'},...cand.slice(0,9).map(c=>h('button',{class:(o.colors[i]||'').toLowerCase()===c?'on':'',style:'background:'+c,onclick:()=>{remember();o.colors[i]=c;changed(true)}})),ci)))});
+  I.append(rangeRow('不透明度','mop'+o.id,10,100,1,()=>Math.round((o.opacity==null?1:o.opacity)*100),v=>o.opacity=v/100,v=>Math.round(v)+'%'));
+  I.append(rangeRow('旋转','mrot'+o.id,-180,180,1,()=>Math.round(o.rot||0),v=>o.rot=v,v=>Math.round(v)+'°'));
+  I.append(h('div',{class:'row'},h('button',{class:'toggle',onclick:()=>{remember();o.seed=(Math.random()*1e6)|0;changed(true)}},'换一种随机排布')));
+  I.append(h('details',{class:'more'},h('summary',{},'位置与尺寸'),h('div',{class:'in grid3'},numBox('X','x'+o.id,()=>o.x,v=>o.x=v),numBox('Y','y'+o.id,()=>o.y,v=>o.y=v),numBox('宽','w'+o.id,()=>o.w,v=>{const k=Math.max(20,v)/o.w;o.w*=k;o.h*=k}))))}
 /* ---------- 印刷效果控件（照片和整张共用） ---------- */
 function printControls(get,set,kind){
   const cfg=get(),P=pal(),box=h('div',{class:'printbox'});

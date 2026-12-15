@@ -1,8 +1,8 @@
 # 海报设计 (Poster)
 
-海报设计（Poster）V9.1 的静态网站，发布在 https://poster.zenmind.club 。
+海报设计（Poster）V9.2 的静态网站，发布在 https://poster.zenmind.club 。
 
-`index.html`、`app.js`、`core.js`、`print.js`、`templates.js`、`demo.js`、`card-md.js`、`photo-frames.js` 和 `fonts/` 都放在仓库根目录，要保持在一起。没有构建步骤，Cloudflare Pages 直接发布这些静态文件；本地用 file:// 打开也能用。
+`index.html`、`app.js`、`core.js`、`print.js`、`motifs.js`、`templates.js`、`demo.js`、`card-md.js`、`photo-frames.js` 和 `fonts/` 都放在仓库根目录，要保持在一起。没有构建步骤，Cloudflare Pages 直接发布这些静态文件；本地用 file:// 打开也能用。
 
 - 功能说明：`V9-说明.md`
 - 视觉规矩：`DESIGN.md`（V9）。数值存在 `templates.js` 的 `PALETTES` 和各模板里。

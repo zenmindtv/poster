@@ -11,11 +11,23 @@ const PALETTES={
   brick:{name:'砖红',bg:'#b8432d',ink:'#fbf1e3',accent:'#1a1a18',muted:'#f2c6b2',soft:'#a33a26'},
   mist:{name:'雾蓝',bg:'#dfe6e9',ink:'#15283a',accent:'#2c64c9',muted:'#5f707d',soft:'#cdd8dd'},
   lemon:{name:'柠黄',bg:'#f2cf4a',ink:'#1a1a18',accent:'#c8432b',muted:'#5f5530',soft:'#e6c03b'},
-  rose:{name:'胭脂',bg:'#f3ddd6',ink:'#3b1d1c',accent:'#b23446',muted:'#8f6964',soft:'#e9cdc4'}
+  rose:{name:'胭脂',bg:'#f3ddd6',ink:'#3b1d1c',accent:'#b23446',muted:'#8f6964',soft:'#e9cdc4'},
+  /* 节日配色（V9.2） */
+  cny:{name:'中国红',bg:'#b3231f',ink:'#fbe6b2',accent:'#f0c24b',muted:'#f2c3a3',soft:'#9c1c19'},
+  moonnight:{name:'月夜',bg:'#17203a',ink:'#f4ead0',accent:'#f2c14e',muted:'#9aa6c2',soft:'#222d4a'},
+  spring:{name:'清明',bg:'#e6ece2',ink:'#22352c',accent:'#5f8a6a',muted:'#6f7d73',soft:'#d4ddd0'},
+  autumn:{name:'菊黄',bg:'#f4e7c9',ink:'#3a2a1a',accent:'#c47a24',muted:'#8a7356',soft:'#e8d5ab'},
+  xmas:{name:'冬青',bg:'#173a2c',ink:'#f6efe0',accent:'#d8342f',muted:'#a8bfae',soft:'#1f4a38'},
+  gala:{name:'香槟夜',bg:'#10131f',ink:'#f3ead8',accent:'#e6c36a',muted:'#8f93a8',soft:'#1b2033'},
+  love:{name:'玫瑰',bg:'#f7e1e3',ink:'#4a1622',accent:'#d9456a',muted:'#a06c74',soft:'#efd0d4'},
+  candy:{name:'糖果',bg:'#fff3e3',ink:'#2a1f3d',accent:'#f06a7e',muted:'#7d7096',soft:'#ffe3c4'},
+  disco:{name:'派对夜',bg:'#24193a',ink:'#fff3e4',accent:'#ff6f91',muted:'#b9a6d9',soft:'#2f2350'},
+  ivory:{name:'象牙',bg:'#f8f4ec',ink:'#3a3530',accent:'#b8955a',muted:'#8c8477',soft:'#ece4d4'}
 };
-const ROLE={title:'标题',subtitle:'副标题',body:'正文',meta:'信息',kicker:'眉题',signature:'署名',number:'数字',masthead:'刊名',caption:'图注',mark:'引号'};
-const DEFAULTS={title:'山海之间',subtitle:'一次关于远方的影像记录',body:'我们走了很远的路，只为在某个清晨，看见光落在山的另一面。',meta:'2026.12.20 — 2027.01.10',kicker:'ZENMIND · FIELD NOTES',signature:'ZENMIND',number:'01',masthead:'ZENMIND'};
-const TEMPLATE_CATS=[['all','全部'],['photo','摄影'],['mag','杂志'],['type','文字'],['multi','多图'],['collage','拼贴'],['event','活动']];
+const PALETTE_GROUPS=[['日常',['paper','night','pine','navy','brick','mist','lemon','rose']],['节日',['cny','moonnight','spring','autumn','xmas','gala','love','candy','disco','ivory']]];
+const ROLE={mark:'大字',title:'标题',subtitle:'副标题',body:'正文',meta:'信息',kicker:'眉题',signature:'署名',number:'数字',masthead:'刊名',caption:'图注',mark:'引号'};
+const DEFAULTS={mark:'',title:'山海之间',subtitle:'一次关于远方的影像记录',body:'我们走了很远的路，只为在某个清晨，看见光落在山的另一面。',meta:'2026.12.20 — 2027.01.10',kicker:'ZENMIND · FIELD NOTES',signature:'ZENMIND',number:'01',masthead:'ZENMIND'};
+const TEMPLATE_CATS=[['all','全部'],['fest','节日'],['celebrate','庆祝'],['photo','摄影'],['mag','杂志'],['type','文字'],['multi','多图'],['collage','拼贴'],['event','活动']];
 
 /* ---------- 构建器 ---------- */
 function makeBuilder(W,H,P,tpl,carry){
@@ -23,6 +35,10 @@ function makeBuilder(W,H,P,tpl,carry){
   const B={W,H,S,m,P,objs,land:W/H>1.2,tall:H/W>1.55,sq:Math.abs(W/H-1)<.12,
     rect(x,y,w,h,color,o){o=o||{};const s={id:uid(),type:'shape',role:o.role||'装饰',shape:o.shape||'rect',x,y,w,h,color:color||P.ink,opacity:o.op==null?1:o.op};if(o.grad){s.grad=o.grad;s.gradDir=o.dir||'v'}if(o.over)s.overlay=true;objs.push(s);return s},
     circle(x,y,d,color,o){return B.rect(x,y,d,d,color,Object.assign({shape:'circle'},o))},
+    /* 节日装饰图案（motifs.js）：默认盖在照片上面、文字下面 */
+    motif(kind,x,y,w,o){o=o||{};const mm=(typeof MOTIFS!=='undefined')&&MOTIFS[kind];if(!mm)return null;const s={id:uid(),type:'shape',shape:'motif',motif:kind,role:mm.name,x,y,w,h:o.h||w/mm.ar,colors:(o.colors||mm.colors).slice(),opacity:o.op==null?1:o.op,rot:o.rot||0,seed:o.seed||(objs.length*131+17),deco:true};if(o.over!==false)s.overlay=true;objs.push(s);return s},
+    /* 描边线框 */
+    frame(x,y,w,h,color,lw,o){o=o||{};const s={id:uid(),type:'shape',role:'边框',shape:o.shape||'rect',x,y,w,h,color,line:lw,opacity:o.op==null?1:o.op};if(o.dash)s.dash=o.dash;if(o.r)s.r=o.r;if(o.over!==false)s.overlay=true;objs.push(s);return s},
     line(x,y,w,color,o){return B.rect(x,y,w,Math.max(2,Math.round(S*.0016)),color||P.ink,Object.assign({role:'细线'},o))},
     photo(n,x,y,w,h,o){o=o||{};const p=photoObject(pids[n-1]||null,x,y,w,h,'照片 '+n,{frame:o.frame||'none',rot:o.rot||0});p.slot='photo-'+n;
       if(o.clip){p.clip=o.clip;p.outerShape=o.clip}if(o.filter)p.filter=o.filter;if(o.tint){p.tint=o.tint;p.blend=o.blend||'multiply'}
@@ -50,9 +66,119 @@ function makeBuilder(W,H,P,tpl,carry){
   return B;
 }
 
+/* ---------- 节日模板共用：双线金框 + 四角回纹；居中/靠左的落款 ---------- */
+function festFrame(B){const{W,H,S,m,P}=B,b=m*.42;B.frame(b,b,W-2*b,H-2*b,P.accent,S*.004,{op:.9});B.frame(b+S*.014,b+S*.014,W-2*b-S*.028,H-2*b-S*.028,P.accent,S*.0016,{op:.6});
+  const f=S*.075,o=b+S*.026;B.motif('fret',o,o,f,{colors:[P.accent]});B.motif('fret',W-o-f,o,f,{colors:[P.accent],rot:90});B.motif('fret',W-o-f,H-o-f,f,{colors:[P.accent],rot:180});B.motif('fret',o,H-o-f,f,{colors:[P.accent],rot:270})}
+function festFoot(B,tx,tw,al,plain){const{H,S,m,P}=B,a=al==='center'?'center':'left';const sig=B.text('signature',tx,0,tw,S*.022,{align:a,weight:700,color:P.accent,bottom:H-m*(plain?1:1.25)});
+  const meta=B.text('meta',tx,0,tw,S*.021,{align:a,color:P.muted,bottom:sig.y-(B.h(sig)?S*.012:0)});return B.h(meta)?meta.y:sig.y}
+/* 把 objs[i0..] 这一组（主图 + 文字）整体移到 top..bot 的正中 */
+function centerGroup(B,i0,top,bot){let y0=1e9,y1=-1e9;for(let i=i0;i<B.objs.length;i++){const o=B.objs[i],h=o.type==='text'?B.h(o):o.h;if(o.type==='text'&&!h)continue;y0=Math.min(y0,o.y);y1=Math.max(y1,o.y+h)}
+  if(y1<y0)return;const dy=(top+bot)/2-(y0+y1)/2;for(let i=i0;i<B.objs.length;i++)B.objs[i].y+=dy}
+/* 居中构图的节日模板：先排落款，再排「主图 + 文字」并整体居中。visual(cx,cy,d) 画主图，text(tx,ty,tw,al) 排文字并返回最后一个文字对象 */
+function festStack(B,o){const{W,H,S,m}=B;let tx,tw,al;
+  if(B.land){tx=W*(o.landTx||.54);tw=W-tx-m*1.3;al='left'}else{tx=m*1.2;tw=W-2.4*m;al='center'}
+  const footTop=festFoot(B,tx,tw,al,o.plain),top=o.top!=null?o.top:m*1.3,bot=footTop-S*.045;
+  if(B.land){const d=Math.min(H*(o.landD||.6),W*.42);const v0=B.objs.length;o.visual(W*(o.landCx||.28),H/2,d);const t0=B.objs.length;o.text(tx,0,tw,al);centerGroup(B,t0,top,bot);return}
+  const d=Math.min(S*o.d,(bot-top)*(o.share||.5));const g0=B.objs.length;o.visual(W/2,d/2,d);o.text(tx,d+S*(o.gap||.07),tw,al);centerGroup(B,g0,top,bot)}
 /* ---------- 模板 ---------- */
 const TEMPLATE_LIST=[
-/* ===== 摄影 ===== */
+/* ===== 节日（V9.2 新增，排在最前） ===== */
+{id:'cny-fu',name:'福到新春',cat:'fest',photos:0,pal:'cny',tip:'红底金框，挂两盏灯笼，中间一个斗方「福」字。适合春节贺卡和拜年海报。',
+ defaults:{mark:'福',title:'新春快乐',subtitle:'恭贺新禧 · 万事如意',meta:'丁未羊年 · 2027',signature:'ZENMIND 敬贺'},
+ build(B){const{W,H,S,m,P}=B;festFrame(B);
+  B.motif('lantern',m*1.25,-S*.01,S*.13,{colors:['#e34b2f',P.accent]});B.motif('lantern',W-m*1.25-S*.13,-S*.01,S*.13,{colors:['#e34b2f',P.accent]});
+  B.motif('cloud',m*.95,H-m*.95-S*.1,S*.2,{colors:[P.accent],op:.8});B.motif('cloud',W-m*.95-S*.2,H-m*.95-S*.1,S*.2,{colors:[P.accent],op:.8});
+  festStack(B,{d:.44,top:m*1.2+S*.1,visual(cx,cy,d){B.rect(cx-d/2,cy-d/2,d,d,P.accent,{shape:'diamond',role:'斗方'});B.frame(cx-d*.42,cy-d*.42,d*.84,d*.84,P.bg,S*.003,{shape:'diamond',op:.5});B.text('mark',cx-d/2,0,d,d*.5,{font:HAND,color:P.bg,align:'center',lh:1,middle:cy})},
+    text(tx,ty,tw,al){const t=B.text('title',tx,ty,tw,S*.12,{font:XW,color:P.ink,align:al,lh:1.1,maxH:H*.18});B.text('subtitle',tx,B.after(t,S*.025),tw,S*.034,{color:P.muted,align:al,maxH:H*.08})}})}},
+{id:'cny-family',name:'阖家团圆',cat:'fest',photos:1,pal:'cny',tip:'全家福照片配白边，灯笼挂在照片两角。适合拜年、团圆饭合影。',
+ defaults:{title:'阖家团圆',subtitle:'新春快乐 · 年年有余',meta:'丁未羊年 · 正月初一',signature:'一家人'},
+ build(B){const{W,H,S,m,P}=B;festFrame(B);if(!B.land){B.motif('cloud',m*.95,H-m*.95-S*.1,S*.18,{colors:[P.accent],op:.75});B.motif('cloud',W-m*.95-S*.18,H-m*.95-S*.1,S*.18,{colors:[P.accent],op:.75})}
+  festStack(B,{d:.9,share:.62,landD:.74,landCx:.29,landTx:.56,top:m*1.5,gap:.08,visual(cx,cy,d){const pw=B.land?Math.min(d*1.25,W*.46):Math.min(W-2.7*m,d*1.18),ph=B.land?Math.min(d,pw*.85):Math.min(d,pw*.85),px=cx-pw/2,py=cy-ph/2;
+      B.photo(1,px,py,pw,ph,{frame:'white'});const ls=S*.11;B.motif('lantern',px-ls*.35,py-ls*.5,ls,{colors:['#e34b2f',P.accent]});B.motif('lantern',px+pw-ls*.65,py-ls*.5,ls,{colors:['#e34b2f',P.accent]})},
+    text(tx,ty,tw,al){const t=B.text('title',tx,ty,tw,S*.11,{font:XW,align:al,lh:1.1,maxH:H*.16});B.text('subtitle',tx,B.after(t,S*.02),tw,S*.032,{color:P.muted,align:al,maxH:H*.08})}})}},
+{id:'yuanxiao',name:'元宵灯会',cat:'fest',photos:0,pal:'moonnight',tip:'一串高低错落的灯笼挂在夜空，月亮在下方升起。适合元宵、灯会、猜灯谜活动。',
+ defaults:{title:'元宵节快乐',subtitle:'正月十五 · 灯火可亲',body:'愿你，人月两团圆。',meta:'正月十五 · 元宵',signature:'ZENMIND'},
+ build(B){const{W,H,S,m,P}=B;const n=B.land?7:5;for(let i=0;i<n;i++){const t=(i+.5)/n,sz=S*(.1+((i*37)%3)*.022),x=t*W-sz/2,y=-S*(.005+((i*53)%4)*.012);B.motif('lantern',x,y,sz,{colors:[i%2?'#e34b2f':'#f0663a',P.accent]})}
+  const md=S*(B.land?.4:.5);B.motif('moon',W-md*.85,H*(B.land?.42:.52),md,{colors:[P.ink==='#f4ead0'?'#f6dc98':'#f6dc98','#c9a35a'],op:.95});
+  B.motif('cloud',W-md*.9,H*(B.land?.42:.52)+md*.62,md*.55,{colors:[P.muted],op:.6});
+  const tw=B.land?W*.5:W-2*m,ty=B.land?H*.38:H*.36;const t=B.text('title',m,ty,tw,S*.12,{font:XW,lh:1.1,maxH:H*.2});
+  const sub=B.text('subtitle',m,B.after(t,S*.025),tw,S*.034,{color:P.accent,maxH:H*.08});B.text('body',m,B.after(sub,S*.05),tw*.8,S*.03,{color:P.muted,lh:1.6,maxH:H*.12});B.foot(m,W-2*m)}},
+{id:'midautumn',name:'花好月圆',cat:'fest',photos:0,pal:'moonnight',tip:'一轮大月亮挂在右上，祥云和桂花点缀。适合中秋节问候与赏月活动。',
+ defaults:{title:'花好月圆',subtitle:'但愿人长久，千里共婵娟',meta:'八月十五 · 中秋',signature:'ZENMIND'},
+ build(B){const{W,H,S,m,P}=B;const md=S*(B.land?.8:.7);B.motif('moon',W-md*.82,-md*.12,md,{colors:['#f6dc98','#c9a35a']});
+  B.motif('cloud',W-md*.95,md*.55,md*.45,{colors:[P.muted],op:.55});B.motif('cloud',W-md*.45,md*.72,md*.32,{colors:[P.muted],op:.4});
+  const ow=S*(B.land?.38:.48);B.motif('osmanthus',W-ow-m*.3,H-ow/1.4-m*1.7,ow,{colors:['#5f7a46','#f2b93b']});
+  const tw=B.land?W*.5:W-2*m,fy=B.foot(m,W-2*m,null);
+  const sub=B.text('subtitle',m,0,tw*.8,S*.034,{color:P.muted,lh:1.5,maxH:H*.1,bottom:fy-S*(B.land?.05:.2)});
+  B.text('title',m,0,tw*.75,S*.15,{font:XW,lh:1.05,maxH:H*.3,bottom:sub.y-S*.03})}},
+{id:'qingming',name:'清明时节',cat:'fest',photos:1,pal:'spring',tip:'拱门形的春景照片，柳枝从上方垂下，燕子和细雨点缀，竖排标题。适合清明踏青与追思。',
+ defaults:{title:'清明',subtitle:'春和景明 · 慎终追远',meta:'清明时节 · 踏青',signature:'ZENMIND'},
+ build(B){const{W,H,S,m,P}=B;const pw=B.land?W*.5:W*.6,ph=B.land?H-2*m:H*.66,px=W-m-pw,py=B.land?m:H*.16;
+  B.photo(1,px,py,pw,ph,{clip:'arch'});B.motif('willow',px+pw*.25,0,pw*.85,{colors:[P.accent],op:.95});
+  B.motif('rain',m*.4,m*.3,px-m*.4,{h:H*.75,colors:[P.muted],op:.45,over:false});
+  B.motif('swallow',m,m*.9,S*.1,{colors:[P.ink]});B.motif('swallow',m+S*.13,m*1.5,S*.07,{colors:[P.ink],rot:8});
+  const t=B.text('title',m,H*.28,S*.2,S*.15,{font:XW,vertical:true,lh:1.05,maxH:H*.42});
+  B.text('subtitle',m+t.size*1.25,H*.29,S*.05,S*.03,{vertical:true,color:P.muted,lh:1.15,maxH:H*.45});
+  B.text('meta',m,0,px-2*m,S*.02,{color:P.muted,bottom:H-m-S*.04});B.text('signature',m,0,px-2*m,S*.021,{weight:700,bottom:H-m})}},
+{id:'chongyang',name:'九九重阳',cat:'fest',photos:1,pal:'autumn',tip:'菊花与远山，中间一张带白边的照片。适合重阳节问候长辈、登高合影。',
+ defaults:{title:'九九重阳',subtitle:'登高望远 · 岁岁安康',body:'愿家人，常健常安。',meta:'九月初九 · 重阳',signature:'ZENMIND'},
+ build(B){const{W,H,S,m,P}=B;const cd=S*.42;B.motif('chrysanthemum',W-cd*.7,-cd*.28,cd,{colors:[P.accent,'#8a4a18']});B.motif('chrysanthemum',W-cd*.95,cd*.38,cd*.45,{colors:['#e9b44c','#8a4a18'],op:.95});
+  B.motif('hills',0,H-S*.36,W,{h:S*.36,colors:[P.muted],op:.55,over:false});
+  const t=B.text('title',m,m*1.1,B.land?W*.45:W*.7,S*.12,{font:XW,lh:1.1,maxH:H*.18});const sub=B.text('subtitle',m,B.after(t,S*.02),W*.6,S*.032,{color:P.muted,maxH:H*.07});
+  let px,py,pw,ph;if(B.land){px=W*.5;py=m*1.6;pw=W*.4;ph=H*.55}else{px=m*1.4;py=B.after(sub,S*.08);pw=W-2.8*m;ph=Math.min(H*.42,H-py-S*.42)}
+  B.photo(1,px,py,pw,ph,{frame:'white',rot:-2});B.motif('chrysanthemum',px-cd*.2,py+ph-cd*.25,cd*.38,{colors:['#e9b44c','#8a4a18']});
+  B.text('body',m,0,W*.6,S*.03,{lh:1.5,bottom:H-m-S*.07,maxH:H*.08});B.text('meta',m,0,W*.6,S*.02,{color:P.ink,op:.8,bottom:H-m});B.text('signature',W*.4,0,W*.6-m,S*.021,{align:'right',weight:700,bottom:H-m})}},
+{id:'xmas',name:'圣诞快乐',cat:'fest',photos:1,pal:'xmas',tip:'圆形照片像一只花环，上方挂着彩球，雪花飘落。适合圣诞贺卡和节日合影。',
+ defaults:{kicker:'Merry Christmas',title:'圣诞快乐',subtitle:'平安喜乐 · 万事顺遂',meta:'12.25 · 圣诞节',signature:'ZENMIND'},
+ build(B){const{W,H,S,m,P}=B;const G='#e3c56f';
+  for(const[fx,len,c]of[[.12,.26,P.accent],[.24,.16,G],[.76,.2,G],[.88,.3,P.accent]]){const w=S*.075;B.motif('bauble',W*fx-w/2,0,w,{h:S*len,colors:[c,G]})}
+  for(const[fx,fy,s]of[[.08,.45,.05],[.92,.5,.04],[.16,.78,.035],[.86,.82,.05],[.5,.06,.03],[.36,.16,.025],[.66,.12,.03]])B.motif('snowflake',W*fx-S*s/2,H*fy,S*s,{colors:['#ffffff'],op:.55});
+  festStack(B,{d:.5,plain:true,top:m+S*.12,gap:.12,visual(cx,cy,d){B.circle(cx-d*.54,cy-d*.54,d*1.08,G,{role:'金环'});B.circle(cx-d*.52,cy-d*.52,d*1.04,P.bg,{role:'金环'});B.photo(1,cx-d/2,cy-d/2,d,d,{clip:'circle'});
+      const hw=d*.42;B.motif('holly',cx-hw*1.05,cy+d*.32,hw,{colors:['#2f6b45',P.accent]});B.motif('holly',cx+hw*.05,cy+d*.36,hw*.85,{colors:['#2f6b45',P.accent],rot:20})},
+    text(tx,ty,tw,al){const k=B.text('kicker',tx,ty,tw,S*.1,{font:'Pen Caveat',weight:700,color:G,align:al,lh:1,maxH:H*.12});const t=B.text('title',tx,B.after(k,S*.01),tw,S*.06,{font:XW,align:al,maxH:H*.1});B.text('subtitle',tx,B.after(t,S*.015),tw,S*.03,{color:P.muted,align:al,maxH:H*.07})}})}},
+{id:'newyear',name:'新年烟花',cat:'fest',photos:0,pal:'gala',tip:'夜空里绽开几朵烟花，巨大的年份数字。适合元旦、跨年派对和新年计划。',
+ defaults:{number:'2027',title:'新年快乐',kicker:'Happy New Year',meta:'2027.01.01',signature:'ZENMIND'},
+ build(B){const{W,H,S,m,P}=B;B.motif('firework',-S*.06,-S*.04,S*.5,{colors:[P.accent,'#f39ac0']});B.motif('firework',W-S*.4,S*.06,S*.36,{colors:['#8fdcef',P.accent]});B.motif('firework',W*.45,-S*.06,S*.22,{colors:['#f4efe2','#f39ac0'],op:.8});
+  for(const[fx,fy,s]of[[.2,.42,.03],[.82,.4,.04],[.6,.3,.02]])B.motif('sparkle',W*fx,H*fy,S*s,{colors:[P.ink],op:.8});
+  B.motif('confetti',0,H*.55,W,{h:H*.45,colors:[P.accent,'#f39ac0','#8fdcef','#f4efe2'],op:.35,over:false});
+  const fy=B.foot(m,W-2*m);const t=B.text('title',m,0,W-2*m,S*.08,{font:XW,maxH:H*.1,bottom:fy-S*.06});
+  const k=B.text('kicker',m,0,W-2*m,S*.07,{font:'Pen Caveat',color:P.accent,bottom:t.y-S*.01,maxH:H*.1});
+  B.text('number',m,0,W-2*m,S*.3,{weight:900,color:P.accent,fillW:true,maxSize:S*.42,lh:1,maxH:H*.3,bottom:k.y-S*.02})}},
+{id:'valentine',name:'情人节',cat:'fest',photos:1,pal:'love',tip:'心形照片，四周散落爱心，虚线框像一封情书。适合情人节、纪念日。',
+ defaults:{kicker:'Be My Valentine',title:'我们的情人节',subtitle:'往后余生，风雪是你，平淡是你',meta:'2.14 · 情人节',signature:'ZENMIND'},
+ build(B){const{W,H,S,m,P}=B;const b=m*.5;B.frame(b,b,W-2*b,H-2*b,P.accent,S*.002,{r:S*.02,op:.5});B.frame(b+S*.012,b+S*.012,W-2*b-S*.024,H-2*b-S*.024,P.accent,S*.0015,{r:S*.015,dash:[S*.004,S*.008],op:.45});
+  B.motif('hearts',W-m*.6-S*.26,m*.6,S*.26,{colors:[P.accent,'#f08aa2']});B.motif('hearts',m*.6,H-m*.6-S*.18,S*.2,{colors:['#f08aa2',P.accent],rot:-12});
+  festStack(B,{d:.56,plain:true,top:m*1.2,visual(cx,cy,d){B.photo(1,cx-d/2,cy-d/2,d,d,{clip:'heart'})},
+    text(tx,ty,tw,al){const k=B.text('kicker',tx,ty,tw,S*.09,{font:'Pen Caveat',weight:700,color:P.accent,align:al,lh:1,maxH:H*.1});const t=B.text('title',tx,B.after(k,S*.012),tw,S*.06,{font:XW,align:al,maxH:H*.1});B.text('subtitle',tx,B.after(t,S*.015),tw,S*.03,{color:P.muted,align:al,maxH:H*.08})}})}},
+{id:'birthday',name:'生日快乐',cat:'celebrate',photos:1,pal:'candy',tip:'彩旗、气球、彩纸屑和一块小蛋糕，中间是寿星的圆形照片。适合生日邀请和祝福。',
+ defaults:{kicker:'Happy Birthday',title:'生日快乐',subtitle:'愿你被这个世界温柔以待',meta:'12.20 · 一起来吃蛋糕吧',signature:'ZENMIND'},
+ build(B){const{W,H,S,m,P}=B;B.motif('confetti',0,0,W,{h:H,colors:[P.accent,'#f5b83d','#5cb8c9','#a98be0'],op:.35,over:false});
+  B.motif('bunting',-S*.02,-S*.005,W/2+S*.04,{colors:[P.accent,'#f5b83d','#5cb8c9','#8fc46e']});B.motif('bunting',W/2-S*.02,-S*.005,W/2+S*.04,{colors:['#5cb8c9','#8fc46e',P.accent,'#f5b83d']});
+  festStack(B,{d:.46,plain:true,top:m+S*.1,landD:.56,landTx:.53,visual(cx,cy,d){B.circle(cx-d*.54,cy-d*.54,d*1.08,'#ffffff',{role:'白边'});B.photo(1,cx-d/2,cy-d/2,d,d,{clip:'circle'});
+      B.motif('balloons',B.land?W-m*.3-S*.22:Math.min(W-m*.3-S*.22,cx+d*.62),B.land?m*1.6:cy-d*.48,S*.22,{colors:[P.accent,'#5cb8c9','#f5b83d']});B.motif('cake',Math.max(m*.5,cx-d*.62-S*.17),cy+d*.08,S*.17,{colors:['#f6d4c8',P.accent,'#f5b83d']})},
+    text(tx,ty,tw,al){const k=B.text('kicker',tx,ty,tw,S*.1,{font:'Pen Caveat',weight:700,color:P.accent,align:al,lh:1,maxH:H*.12});const t=B.text('title',tx,B.after(k,S*.01),tw,S*.07,{weight:900,align:al,maxH:H*.1});B.text('subtitle',tx,B.after(t,S*.015),tw,S*.03,{color:P.muted,align:al,maxH:H*.08})}})}},
+{id:'party',name:'派对邀请',cat:'celebrate',photos:0,pal:'disco',tip:'巨大的 PARTY 字样、彩纸屑和星芒，下方写时间地点。适合聚会、生日派对、公司年会。',
+ defaults:{kicker:'YOU ARE INVITED',title:'PARTY\nNIGHT',body:'时间　周六 20:00\n地点　城市屋顶花园\n着装　闪亮一点',signature:'ZENMIND'},
+ build(B){const{W,H,S,m,P}=B;B.motif('confetti',0,0,W,{h:H*.6,colors:[P.accent,'#f5b83d','#5cb8c9',P.muted],op:.55,over:false});
+  for(const[fx,fy,s]of[[.82,.1,.08],[.12,.36,.05],[.9,.46,.04],[.55,.06,.035]])B.motif('sparkle',W*fx,H*fy,S*s,{colors:['#f5b83d']});
+  B.text('kicker',m,m,W-2*m,S*.024,{weight:700,color:P.accent});
+  const t=B.text('title',m,m+S*.08,W-2*m,S*.3,{weight:900,lh:.98,fillW:true,maxSize:S*.38,maxH:H*.46});
+  B.rect(m,B.after(t,S*.04),S*.12,S*.014,P.accent,{role:'色块'});const by=B.after(t,S*.09);
+  B.motif('balloons',W-m-S*.22,by-S*.02,S*.22,{colors:[P.accent,'#5cb8c9','#f5b83d']});
+  B.text('body',m,by,W*.62,S*.034,{lh:1.75,maxH:H-m-S*.08-by});B.text('signature',m,0,W-2*m,S*.021,{weight:700,color:P.muted,bottom:H-m})}},
+{id:'wedding',name:'婚礼请柬',cat:'celebrate',photos:1,pal:'ivory',tip:'拱门形的合照、细金线框和一对戒指，适合婚礼请柬、Save the Date。',
+ defaults:{kicker:'SAVE THE DATE',title:'陈先生 & 林小姐',subtitle:'Wedding · 我们结婚啦',body:'诚邀您见证我们的婚礼\n城市花园 · 草坪仪式',meta:'2027.05.20 · 星期四',signature:''},
+ build(B){const{W,H,S,m,P}=B;const b=m*.5;B.frame(b,b,W-2*b,H-2*b,P.accent,S*.0025,{op:.8});B.frame(b+S*.014,b+S*.014,W-2*b-S*.028,H-2*b-S*.028,P.accent,S*.0012,{op:.6});
+  festStack(B,{d:.62,share:.48,plain:true,top:m*1.3,gap:.05,landD:.76,landCx:.27,landTx:.5,visual(cx,cy,d){const ph=d,pw=d*.78;B.photo(1,cx-pw/2,cy-ph/2,pw,ph,{clip:'arch'})},
+    text(tx,ty,tw,al){const k=B.text('kicker',tx,ty,tw,S*.022,{weight:700,color:P.accent,align:al});B.motif('rings',al==='center'?W/2-S*.045:tx,B.after(k,S*.02),S*.09,{colors:[P.accent]});
+      const t=B.text('title',tx,B.after(k,S*.1),tw,S*.07,{font:SERIF,align:al,maxH:H*.1});const sub=B.text('subtitle',tx,B.after(t,S*.012),tw,S*.045,{font:'Pen Caveat',color:P.accent,align:al,maxH:H*.07});
+      B.text('body',tx,B.after(sub,S*.03),tw,S*.026,{color:P.muted,align:al,lh:1.6,maxH:H*.1})}})}},
+{id:'wedding-cn',name:'囍',cat:'celebrate',photos:0,pal:'cny',tip:'金色圆章里一个大「囍」字，梅花点缀四角。适合中式婚礼请柬、订婚喜帖。',
+ defaults:{mark:'囍',title:'百年好合',subtitle:'陈先生 & 林小姐',meta:'2027.05.20 · 星期四',body:'敬备喜宴 · 恭候光临',signature:''},
+ build(B){const{W,H,S,m,P}=B;festFrame(B);
+  B.motif('plum',m*.7,m*.7,S*.3,{colors:['#f2d49a','#f7b4b0'],rot:180,op:.9});B.motif('plum',W-m*.7-S*.3,H-m*.7-S*.2,S*.3,{colors:['#f2d49a','#f7b4b0'],op:.9});
+  festStack(B,{d:.48,top:m*1.3,landD:.6,landTx:.55,visual(cx,cy,d){B.circle(cx-d/2,cy-d/2,d,P.accent,{role:'圆章'});B.frame(cx-d*.44,cy-d*.44,d*.88,d*.88,P.bg,S*.003,{shape:'circle',op:.55});B.text('mark',cx-d/2,0,d,d*.56,{font:SERIF,weight:700,color:P.bg,align:'center',lh:1,middle:cy+d*.02})},
+    text(tx,ty,tw,al){const t=B.text('title',tx,ty,tw,S*.1,{font:XW,align:al,lh:1.1,maxH:H*.15});const sub=B.text('subtitle',tx,B.after(t,S*.02),tw,S*.036,{color:P.ink,align:al,maxH:H*.07});B.text('body',tx,B.after(sub,S*.02),tw,S*.028,{color:P.muted,align:al,maxH:H*.07})}})}},
 {id:'hero',name:'满版暮色',cat:'photo',photos:1,pal:'night',tip:'整张照片铺满，标题落在下方暗部。适合天空干净、下方偏暗的照片。',
  build(B){const{W,H,S,m}=B;B.photo(1,0,0,W,H);
   B.rect(0,H*.36,W,H*.64,null,{grad:['rgba(8,8,10,0)','rgba(8,8,10,.5)','rgba(8,8,10,.86)'],over:true,role:'暗部'});
