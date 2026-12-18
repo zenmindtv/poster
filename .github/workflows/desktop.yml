@@ -1,0 +1,106 @@
+# 用 Pake（https://pake.run）把 poster.zenmind.club 打包成桌面应用：Windows（.msi）和 Mac（.dmg，Apple 芯片 + Intel 通用）
+# 触发：在 GitHub 的 Actions 页面手动点 Run workflow，或改动本文件 / 图标后推送
+name: Desktop app (Pake)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/desktop.yml'
+      - 'icon.png'
+      - 'icon.ico'
+      - 'icon.icns'
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Pake CLI
+        run: npm install -g pake-cli
+
+      - name: Build Poster.msi
+        shell: pwsh
+        run: |
+          pake https://poster.zenmind.club --name Poster --icon ./icon.ico --width 1600 --height 1000
+          Get-ChildItem -Recurse -Filter *.msi | Select-Object FullName, Length
+
+      - name: Collect installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Get-ChildItem -Recurse -Filter *.msi | Where-Object { $_.FullName -notmatch '\\out\\' } | Select-Object -First 1 | Copy-Item -Destination out/Poster-Setup.msi
+          Get-ChildItem out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Poster-Windows
+          path: out/Poster-Setup.msi
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Install Pake CLI
+        run: npm install -g pake-cli
+
+      - name: Build Poster.dmg (universal)
+        run: |
+          pake https://poster.zenmind.club --name Poster --icon ./icon.icns --width 1600 --height 1000 --multi-arch
+          find . -name '*.dmg' -not -path './node_modules/*' | head
+
+      - name: Collect installer
+        run: |
+          mkdir -p out
+          cp "$(find . -name '*.dmg' -not -path './out/*' | head -1)" out/Poster-Mac.dmg
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Poster-Mac
+          path: out/Poster-Mac.dmg
+
+  release:
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-${{ github.run_number }}
+          name: 海报设计 Poster 桌面版 #${{ github.run_number }}
+          body: |
+            用 Pake 把 https://poster.zenmind.club 打包成的桌面应用。应用打开的是线上网站，网站更新后应用里自动是新版，需要联网。
+
+            **Windows**：下载 Poster-Setup.msi 双击安装。首次安装如果提示「已保护你的电脑」，点「更多信息 → 仍要运行」。
+
+            **Mac**（Apple 芯片和 Intel 通用）：下载 Poster-Mac.dmg，把 Poster 拖进「应用程序」。应用没有经过苹果签名，第一次打开如果提示无法验证开发者，在「应用程序」里右键 Poster →「打开」；如果提示「已损坏」，在终端运行 `xattr -cr /Applications/Poster.app` 再打开。
+          files: |
+            out/Poster-Setup.msi
+            out/Poster-Mac.dmg
+          make_latest: true
