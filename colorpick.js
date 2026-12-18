@@ -1,4 +1,4 @@
-/* 海报设计 Poster V9.7 · 色卡（彩色铅笔 48 色 + 吸管 + 最近用过 + 自选）
+/* zenmind 工具共用色卡（poster / letter / xhs 同一份文件）：彩色铅笔 48 色 + 吸管 + 最近用过 + 自选
    页面上所有 <input type="color"> 点开时，先弹出这个色卡；选好后把颜色写回那个输入框，并触发 input / change，
    原来的逻辑照常工作。「更多颜色」打开系统自带的调色盘。普通 <script src>，任何位置载入都行。 */
 (function(){
@@ -10,8 +10,9 @@ const PENCILS=[
   ['群青','#2f4ba0'],['普蓝','#1f3a68'],['靛青','#2b3a55'],['孔雀蓝','#0f7c8c'],['天青','#a8d8d8'],['薄荷','#9bd8c0'],['青绿','#2bb3a3'],['翠绿','#2e9e5b'],
   ['嫩绿','#c8e27a'],['草绿','#7cbf4a'],['橄榄','#8a8f3a'],['墨绿','#24533e'],['沙色','#d9c29c'],['卡其','#b8a37a'],['金','#c9a64a'],['土黄','#d6a33a'],
   ['赭石','#b0663a'],['熟褐','#6e4a2e'],['焦茶','#4a3326'],['银','#bfc3c7'],['浅灰','#cfcbc4'],['冷灰','#9a9a98'],['深灰','#5a5752'],['黑','#1a1a18']];
-const KEY='poster-recent-colors',HEXRE=/^#[0-9a-f]{6}$/i;
-let recent=[];try{recent=JSON.parse(localStorage.getItem(KEY)||'[]').filter(c=>HEXRE.test(c)).slice(0,10)}catch(e){}
+const KEY='zm-recent-colors',HEXRE=/^#[0-9a-f]{6}$/i;
+const EN=/^en/i.test(document.documentElement.lang||''),T=(zh,en)=>EN?en:zh;
+let recent=[];try{recent=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('poster-recent-colors')||'[]').filter(c=>HEXRE.test(c)).slice(0,10)}catch(e){}
 function remember(c){c=c.toLowerCase();recent=[c,...recent.filter(x=>x!==c)].slice(0,10);try{localStorage.setItem(KEY,JSON.stringify(recent))}catch(e){}}
 const css=`.cpk{position:fixed;z-index:2147482000;width:300px;background:#fff;border:1px solid #e7e3dc;border-radius:14px;box-shadow:0 18px 48px -10px rgba(30,20,10,.38);padding:12px;font:12.5px/1.4 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1d1c1a}
 .cpk h4{margin:0 0 8px;font-size:12.5px;font-weight:600;display:flex;justify-content:space-between;align-items:center}.cpk h4 span{color:#a7a196;font-weight:400}
@@ -27,16 +28,16 @@ function close(){if(box){box.remove();box=null;target=null;document.removeEventL
 function outside(e){if(box&&!box.contains(e.target)&&e.target!==target)close()}
 function esc(e){if(e.key==='Escape'){e.stopPropagation();close()}}
 function apply(input,hex,final){hex=hex.toLowerCase();input.value=hex;input.dispatchEvent(new Event('input',{bubbles:true}));if(final){input.dispatchEvent(new Event('change',{bubbles:true}));remember(hex)}}
-function nameOf(hex){const p=PENCILS.find(x=>x[1]===hex.toLowerCase());return p?p[0]:hex}
+function nameOf(hex){const p=!EN&&PENCILS.find(x=>x[1]===hex.toLowerCase());return p?p[0]:hex}
 function open(input){close();target=input;
   if(!document.getElementById('cpk-css')){const s=document.createElement('style');s.id='cpk-css';s.textContent=css;document.head.appendChild(s)}
   const cur=(input.value||'').toLowerCase();box=document.createElement('div');box.className='cpk';
-  const sw=c=>`<button type="button" data-c="${c[1]}" title="${c[0]} ${c[1]}" style="background:${c[1]}" class="${c[1]===cur?'on':''}"></button>`;
-  box.innerHTML=`<h4>彩色铅笔 48 色<span class="cur">${cur?nameOf(cur):'点一下就换'}</span></h4><div class="g">${PENCILS.map(sw).join('')}</div>`+
-    (recent.length?`<div class="lab">最近用过</div><div class="r">${recent.map(c=>sw([nameOf(c),c])).join('')}</div>`:'')+
+  const sw=c=>`<button type="button" data-c="${c[1]}" title="${EN?'':c[0]+' '}${c[1]}" style="background:${c[1]}" class="${c[1]===cur?'on':''}"></button>`;
+  box.innerHTML=`<h4>${T('彩色铅笔 48 色','48 colored pencils')}<span class="cur">${cur?nameOf(cur):''}</span></h4><div class="g">${PENCILS.map(sw).join('')}</div>`+
+    (recent.length?`<div class="lab">${T('最近用过','Recent')}</div><div class="r">${recent.map(c=>sw([nameOf(c),c])).join('')}</div>`:'')+
     `<div class="tools"><span class="sw" style="background:${cur||'#000'}"></span>`+
-    (window.EyeDropper?`<button type="button" data-eye title="从屏幕上任意位置（比如照片）吸取颜色">吸管</button>`:'')+
-    `<input type="text" value="${cur}" maxlength="7" title="输入色号，如 #d9472b"><button type="button" data-more title="系统调色盘">更多…</button></div>`;
+    (window.EyeDropper?`<button type="button" data-eye title="${T('从屏幕上任意位置（比如照片）吸取颜色','Pick a colour from anywhere on screen')}">${T('吸管','Eyedropper')}</button>`:'')+
+    `<input type="text" value="${cur}" maxlength="7" title="${T('输入色号，如 #d9472b','Hex code, e.g. #d9472b')}"><button type="button" data-more title="${T('系统调色盘','System colour picker')}">${T('更多…','More…')}</button></div>`;
   document.body.appendChild(box);
   const r=input.getBoundingClientRect(),W=300,H=box.offsetHeight;let x=r.left+r.width/2-W/2,y=r.bottom+8;
   x=Math.max(8,Math.min(x,innerWidth-W-8));if(y+H>innerHeight-8)y=Math.max(8,r.top-H-8);box.style.left=x+'px';box.style.top=y+'px';
