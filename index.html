@@ -133,6 +133,7 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
 .te-dot{display:block;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
 .te-cols .te-b{min-width:24px;padding:0 3px}
 .te-cols input[type=color]{width:26px;height:26px;border:0;padding:0;background:none;cursor:pointer}
+.add.lfadd{border-style:dashed;margin-top:8px}
 .cwrap{position:relative;box-shadow:0 1px 3px rgba(0,0,0,.08),0 24px 60px -12px rgba(30,20,10,.35)}
 #art{display:block}
 #ov{position:absolute;left:0;top:0;touch-action:none;outline:none}
@@ -253,6 +254,7 @@ kbd{font:11px ui-monospace,Menlo,monospace;padding:1px 6px;border:1px solid var(
       <div class="ph"><h2>文字</h2><span>按画面从上到下</span></div>
       <div class="tlist" id="tlist"></div>
       <button class="add" id="addText">＋ 添加一段文字</button>
+      <button class="add lfadd" id="lfOpen" title="导入自己电脑上的字体文件，只存在这个浏览器里，不上传">＋ 导入本机字体<span id="lfCount"></span></button>
       <p class="note">支持简单排版：<b>**粗体**</b>、<i>*斜体*</i>、行首「1. 」变成编号列表、「- 」变成圆点列表。选中文字后 <kbd>Ctrl</kbd>+<kbd>B</kbd> 加粗。</p>
     </section>
     <section class="pane" data-pane="canvas" hidden>

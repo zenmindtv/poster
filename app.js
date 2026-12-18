@@ -201,6 +201,7 @@ function buildTextList(){const items=S().objects.filter(o=>o.type==='text').sort
     CardMd.bindKeys(ta);return h('div',{},h('label',{},o.role+(o.vertical?'（竖排，每行一个字）':'')),ta)}));
   if(!items.length)$('tlist').append(h('p',{class:'note'},'这个画面还没有文字。'))}
 $('addText').onclick=addText;
+$('lfOpen').onclick=()=>LocalFonts.openManager({onAdd:e=>{const o=obj(sel);if(o&&o.type==='text'){remember();o.font=e.family;o.styled=true;changed(true)}}});
 /* 画布 */
 function buildCanvasPane(){const s=S();
   $('ratios').replaceChildren(...Object.keys(SIZES).map(r=>{const[W,H]=SIZES[r],k=28/Math.max(W,H);return h('button',{class:s.ratio===r?'on':'',onclick:()=>setRatio(r)},h('i',{style:`width:${W*k}px;height:${H*k}px`}),RATIO_LABEL[r])}));
@@ -385,5 +386,6 @@ LocalFonts.onChange(l=>{
   for(let i=FONT_LIST.length-1;i>=0;i--)if(isLocalFont(FONT_LIST[i][0]))FONT_LIST.splice(i,1);
   for(let i=FONT_OK.length-1;i>=0;i--)if(isLocalFont(FONT_OK[i]))FONT_OK.splice(i,1);
   l.forEach(e=>{FONT_LIST.push([e.family,e.name,'本机字体']);FONT_OK.push(e.family);FONT_NAME[e.family]=e.name});
+  $('lfCount').textContent=l.length?'（已导入 '+l.length+' 款）':'';
   if(!TE.o)buildInspector();render()});
 LocalFonts.init();
