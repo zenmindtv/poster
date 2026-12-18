@@ -201,7 +201,7 @@ function buildTextList(){const items=S().objects.filter(o=>o.type==='text').sort
     CardMd.bindKeys(ta);return h('div',{},h('label',{},o.role+(o.vertical?'（竖排，每行一个字）':'')),ta)}));
   if(!items.length)$('tlist').append(h('p',{class:'note'},'这个画面还没有文字。'))}
 $('addText').onclick=addText;
-$('lfOpen').onclick=()=>LocalFonts.openManager({onAdd:e=>{const o=obj(sel);if(o&&o.type==='text'){remember();o.font=e.family;o.styled=true;changed(true)}}});
+
 /* 画布 */
 function buildCanvasPane(){const s=S();
   $('ratios').replaceChildren(...Object.keys(SIZES).map(r=>{const[W,H]=SIZES[r],k=28/Math.max(W,H);return h('button',{class:s.ratio===r?'on':'',onclick:()=>setRatio(r)},h('i',{style:`width:${W*k}px;height:${H*k}px`}),RATIO_LABEL[r])}));
@@ -237,6 +237,7 @@ function textInspector(I,o){const P=pal(),ch=(k,v)=>{remember();o[k]=v;o.styled=
     h('optgroup',{label:'本机字体'},h('option',{value:'__lf'},'＋ 导入 / 管理本机字体…')));
   if(isLocalFont(o.font)&&!FONT_OK.includes(o.font))I.append(h('p',{class:'note',style:'margin:-6px 0 12px'},'这段文字用的本机字体不在这台电脑上，暂时用默认字体显示。'));
   I.append(row('字体',fs));
+  I.lastChild.append(h('button',{type:'button',class:'lfbtn',title:'导入自己电脑上的字体文件（TTF / OTF / WOFF），只存在这个浏览器里，不上传',onclick:()=>LocalFonts.openManager({onAdd:e=>{remember();o.font=e.family;o.styled=true;changed(true)}})},'＋ 导入本机字体'+(LocalFonts.list().length?'（已有 '+LocalFonts.list().length+' 款）':'')));
   I.append(rangeRow('字号','size'+o.id,8,600,1,()=>Math.round(o.size),v=>o.size=v,v=>Math.round(v)+' px'));
   I.append(row('粗细',seg([[400,'常规'],[600,'中粗'],[700,'粗'],[900,'特粗']],o.weight,v=>ch('weight',v))));
   I.append(row('对齐',seg([['left',ICON.al,'左对齐'],['center',ICON.ac,'居中'],['right',ICON.ar,'右对齐']],o.align,v=>ch('align',v))));
@@ -347,10 +348,26 @@ async function exportImage(type){$('fileMenu').open=false;const s=S(),empty=s.ob
   await Promise.all([...new Set(s.objects.filter(o=>o.type==='text').flatMap(textFonts))].map(f=>document.fonts.load('40px "'+f+'"','字Aa').catch(()=>{})));
   const c=document.createElement('canvas');c.width=s.w;c.height=s.h;paintScene(c.getContext('2d'),s,allPhotos());
   const jpg=type==='jpg';c.toBlob(b=>{if(!b){toast('导出失败，请减少照片后再试',true);return}download(b,'poster-'+stamp()+(jpg?'.jpg':'.png'));toast('已导出 '+s.w+'×'+s.h+(jpg?' JPG':' PNG'))},jpg?'image/jpeg':'image/png',.92)}
+/* 复制到剪贴板（V9.5）：小 / 中 / 原尺寸，和写信 Letter 一样 */
+const COPY_SIZES=[['s','小图',1080,'发微信、聊天'],['m','中图',1600,'清楚，适合文档'],['l','原尺寸',0,'最清楚']];
+let copySize='m';try{copySize=localStorage.getItem('poster-copy-size')||'m'}catch(e){}
+function copyDims(k){const s=S(),cs=COPY_SIZES.find(c=>c[0]===k)||COPY_SIZES[1],long=Math.max(s.w,s.h),r=cs[2]?Math.min(1,cs[2]/long):1;return{w:Math.round(s.w*r),h:Math.round(s.h*r),r}}
+function buildCopyPop(){$('copyPop').replaceChildren(...COPY_SIZES.map(([k,n,_,d])=>{const m=copyDims(k);return h('button',{class:k===copySize?'cur':'',onclick:()=>copyImage(k)},n,h('span',{},m.w+'×'+m.h+' · '+d))}))}
+$('copyMenu').addEventListener('toggle',()=>{if($('copyMenu').open){$('fileMenu').open=false;buildCopyPop()}});
+document.addEventListener('click',e=>{const m=$('copyMenu');if(m.open&&!m.contains(e.target))m.open=false});
+async function copyImage(k){$('copyMenu').open=false;copySize=k;try{localStorage.setItem('poster-copy-size',k)}catch(e){}
+  if(!navigator.clipboard||!window.ClipboardItem){toast('这个浏览器不支持把图片放进剪贴板，请用「导出 PNG」',true);return}
+  const s=S(),d=copyDims(k);
+  const make=(async()=>{await Promise.all([...new Set(s.objects.filter(o=>o.type==='text').flatMap(textFonts))].map(f=>document.fonts.load('40px "'+f+'"','字Aa').catch(()=>{})));
+    const c=document.createElement('canvas');c.width=d.w;c.height=d.h;const g=c.getContext('2d');g.scale(d.w/s.w,d.h/s.h);paintScene(g,s,allPhotos());
+    return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('blob')),'image/png'))})();
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':make})]);toast('已复制 '+d.w+'×'+d.h+'，可以直接粘贴（Ctrl+V / ⌘V）')}
+  catch(e){toast('复制没成功：浏览器可能没给剪贴板权限，请用「导出 PNG」',true)}}
 $('export').onclick=()=>exportImage('png');$('mPng2').onclick=()=>exportImage('png');$('mJpg').onclick=()=>exportImage('jpg');
 $('mSave').onclick=saveProject;$('mOpen').onclick=()=>{$('fileMenu').open=false;$('projectFile').click()};
 $('mNew').onclick=()=>{$('fileMenu').open=false;if(!confirm('新建一张海报？当前画面会被替换（可以撤销），照片素材保留。'))return;remember();st.scene=buildTemplateScene('hero',S().ratio,null,{photos:(st.photos.length?st.photos:DEMO).map(p=>p.id)});sel=null;changed(true)};
 document.addEventListener('click',e=>{const m=$('fileMenu');if(m.open&&!m.contains(e.target))m.open=false});
+$('fileMenu').addEventListener('toggle',()=>{if($('fileMenu').open)$('copyMenu').open=false});
 
 /* ---------- 自动保存（IndexedDB，只存在本机浏览器里） ---------- */
 const DB={db:null,open(){if(this.db)return Promise.resolve(this.db);return new Promise((ok,no)=>{const r=indexedDB.open('poster-v9',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;ok(r.result)};r.onerror=()=>no(r.error)})},
@@ -386,6 +403,5 @@ LocalFonts.onChange(l=>{
   for(let i=FONT_LIST.length-1;i>=0;i--)if(isLocalFont(FONT_LIST[i][0]))FONT_LIST.splice(i,1);
   for(let i=FONT_OK.length-1;i>=0;i--)if(isLocalFont(FONT_OK[i]))FONT_OK.splice(i,1);
   l.forEach(e=>{FONT_LIST.push([e.family,e.name,'本机字体']);FONT_OK.push(e.family);FONT_NAME[e.family]=e.name});
-  $('lfCount').textContent=l.length?'（已导入 '+l.length+' 款）':'';
   if(!TE.o)buildInspector();render()});
 LocalFonts.init();
