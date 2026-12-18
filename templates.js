@@ -374,7 +374,7 @@ function collectCarry(s,photos){
   const texts=Object.assign({},s.stash||{}),props={},order=[],style={};
   for(const o of s.objects){
     if(o.custom)continue;
-    if(o.type==='text'&&o.slot){const edited=o.def===undefined||o.text!==o.def;let t=o.text;if(o.vertical)t=t.replace(/\n/g,'');if(edited)texts[o.slot]=t;else delete texts[o.slot];if(o.styled)style[o.slot]={font:o.font,color:o.color,weight:o.weight,align:o.align,lineHeight:o.lineHeight}}
+    if(o.type==='text'&&o.slot){const edited=o.def===undefined||o.text!==o.def;let t=o.text;if(o.vertical)t=t.replace(/\n/g,'');if(edited)texts[o.slot]=t;else delete texts[o.slot];if(o.styled){const ts={font:o.font,color:o.color,weight:o.weight,align:o.align,lineHeight:o.lineHeight};['ls','stroke','strokeW','shadow','shadowColor'].forEach(k=>{if(o[k]!==undefined)ts[k]=o[k]});style[o.slot]=ts}}
     if(o.type==='image'&&o.slot){const n=+o.slot.split('-')[1]||99;order.push([n,o.photoId]);props[o.slot]={filter:o.filter,filterAmount:o.filterAmount,tint:o.tint,blend:o.blend,print:o.print}}
   }
   order.sort((a,b)=>a[0]-b[0]);const ids=order.map(x=>x[1]).filter(Boolean);

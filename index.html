@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>海报设计 · Poster V9.2</title>
+<title>海报设计 · Poster V9.3</title>
 <style>
 @font-face{font-family:"Pen Caveat";src:url(fonts/Caveat.woff2) format("woff2");font-weight:400 700;font-display:block}
 @font-face{font-family:"Pen LongCang";src:url(fonts/LongCang.woff2) format("woff2");font-display:block}
@@ -11,6 +11,23 @@
 @font-face{font-family:"V3 LXGWWenKai";src:url(fonts/LXGWWenKai.woff2) format("woff2");font-display:block}
 @font-face{font-family:"V3 ZCOOLKuaiLe";src:url(fonts/ZCOOLKuaiLe.woff2) format("woff2");font-display:block}
 @font-face{font-family:"V3 ZCOOLXiaoWei";src:url(fonts/ZCOOLXiaoWei.woff2) format("woff2");font-display:block}
+@font-face{font-family:"LT ChironGoRound";src:url(fonts/ChironGoRound.woff) format("woff");font-display:block}
+@font-face{font-family:"LT LXGWMarker";src:url(fonts/LXGWMarkerGothic.woff) format("woff");font-display:block}
+@font-face{font-family:"LT SmileySans";src:url(fonts/SmileySans.woff2) format("woff2");font-display:block}
+@font-face{font-family:"LT ChillRound";src:url(fonts/ChillRound.woff2) format("woff2");font-display:block}
+@font-face{font-family:"LT MaoKen";src:url(fonts/MaoKenTangYuan.woff2) format("woff2");font-display:block}
+@font-face{font-family:"LT YouShe";src:url(fonts/YouSheBiaoTiHei.woff2) format("woff2");font-display:block}
+@font-face{font-family:"LT Xuandong";src:url(fonts/XuandongKaishu.woff2) format("woff2");font-display:block}
+@font-face{font-family:"LT Dancing";src:url(fonts/DancingScript.woff2) format("woff2");font-display:block}
+@font-face{font-family:"LT Lora";src:url(fonts/Lora.woff) format("woff");font-display:block}
+@font-face{font-family:"LT Crimson";src:url(fonts/CrimsonText.woff) format("woff");font-display:block}
+@font-face{font-family:"LT EBGaramond";src:url(fonts/EBGaramond.woff) format("woff");font-display:block}
+@font-face{font-family:"LT Playfair";src:url(fonts/Playfair.woff) format("woff");font-display:block}
+@font-face{font-family:"LT Cormorant";src:url(fonts/CormorantGaramond.woff2) format("woff2");font-display:block}
+@font-face{font-family:"LT Baskerville";src:url(fonts/LibreBaskerville.woff2) format("woff2");font-display:block}
+@font-face{font-family:"LT CourierPrime";src:url(fonts/CourierPrime.woff2) format("woff2");font-display:block}
+@font-face{font-family:"LT Anonymous";src:url(fonts/AnonymousPro.woff) format("woff");font-display:block}
+@font-face{font-family:"LT SpecialElite";src:url(fonts/SpecialElite.woff) format("woff");font-display:block}
 :root{--bg:#f3f1ed;--panel:#fcfbf9;--ink:#1d1c1a;--muted:#77726a;--faint:#a7a196;--line:#e7e3dc;--line2:#d9d3c8;--well:#e8e4dd;--acc:#d9472b;--acc-soft:#fbe8e2;--sel:#d9472b;--top:56px;--rail:68px;--drawer:300px;--insp:300px;
   --sh:0 1px 2px rgba(30,20,10,.05),0 8px 24px rgba(30,20,10,.06)}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
@@ -103,6 +120,19 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
 /* 画布 */
 .stage{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background-color:var(--well);background-image:radial-gradient(circle,rgba(60,45,30,.14) 1px,transparent 1.3px);background-size:20px 20px}
 .stage.drop-on{box-shadow:inset 0 0 0 3px var(--acc)}
+.te-box{position:absolute;z-index:5;outline:1.5px dashed var(--sel);outline-offset:4px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;line-break:strict;cursor:text;min-height:1em;caret-color:var(--sel);background:transparent}
+.te-box::selection,.te-box *::selection{background:rgba(217,71,43,.28)}
+.te-bar{position:absolute;z-index:20;display:flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:calc(100% - 12px);padding:6px 8px;background:#1f1d1a;color:#f3efe7;border-radius:12px;box-shadow:0 10px 30px -6px rgba(0,0,0,.45);font-size:12.5px}
+.te-bar select{height:30px;border-radius:8px;border:0;background:#33302b;color:#f3efe7;padding:0 6px;max-width:150px;font:inherit}
+.te-g{display:flex;align-items:center;gap:2px;padding:0 4px;border-left:1px solid #3d3933}
+.te-b{min-width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:14px;cursor:pointer;padding:0 7px;display:grid;place-items:center}
+.te-b:hover{background:#3a3631}.te-b.on{background:#f3efe7;color:#1f1d1a}
+.te-b.te-done{background:var(--acc);color:#fff;font-weight:600;margin-left:4px}
+.te-z{min-width:40px;text-align:center;font-variant-numeric:tabular-nums;color:#cfc8bb}
+.te-n{color:#a9a194;padding:0 2px;white-space:nowrap}
+.te-dot{display:block;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.te-cols .te-b{min-width:24px;padding:0 3px}
+.te-cols input[type=color]{width:26px;height:26px;border:0;padding:0;background:none;cursor:pointer}
 .cwrap{position:relative;box-shadow:0 1px 3px rgba(0,0,0,.08),0 24px 60px -12px rgba(30,20,10,.35)}
 #art{display:block}
 #ov{position:absolute;left:0;top:0;touch-action:none;outline:none}
@@ -174,7 +204,7 @@ kbd{font:11px ui-monospace,Menlo,monospace;padding:1px 6px;border:1px solid var(
 </style></head><body>
 <div class="loading" id="loading"><i></i>正在载入字体…</div>
 <header class="top">
-  <div class="brand"><i></i>海报设计<small>V9.2</small></div>
+  <div class="brand"><i></i>海报设计<small>V9.3</small></div>
   <div class="doc"><b id="docTpl">—</b><span class="dot"></span><span id="docSize"></span><span class="dot"></span><span id="saveState">已自动保存</span></div>
   <div class="tb">
     <button class="btn icon" id="undo" title="撤销 (Ctrl+Z)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3L2.5 6.5 6 10"/><path d="M3 6.5h6.5a4 4 0 010 8H7"/></svg></button>
@@ -250,4 +280,5 @@ kbd{font:11px ui-monospace,Menlo,monospace;padding:1px 6px;border:1px solid var(
 <script src="templates.js"></script>
 <script src="demo.js"></script>
 <script src="app.js"></script>
+<script src="textedit.js"></script>
 </body></html>

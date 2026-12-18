@@ -4,8 +4,14 @@
 'use strict';
 const SIZES={'4:5':[1600,2000],'3:4':[1500,2000],'1:1':[1800,1800],'9:16':[1080,1920],'16:9':[1920,1080],A4:[1654,2339]};
 const RATIO_LABEL={'4:5':'竖版 4:5','3:4':'竖版 3:4','1:1':'方形 1:1','9:16':'手机 9:16','16:9':'横版 16:9',A4:'A4 竖版'};
-const FONT_OK=['V3 NotoSerifSC','V3 NotoSansSC','V3 LXGWWenKai','Pen LongCang','Pen Yozai','Pen Xiaolai','Pen Caveat','V3 ZCOOLKuaiLe','V3 ZCOOLXiaoWei'];
-const FONT_NAME={'V3 NotoSerifSC':'思源宋体','V3 NotoSansSC':'思源黑体','V3 LXGWWenKai':'霞鹜文楷','V3 ZCOOLXiaoWei':'站酷小薇','V3 ZCOOLKuaiLe':'站酷快乐','Pen LongCang':'龙藏行书','Pen Yozai':'悠哉钢笔','Pen Xiaolai':'小赖手写','Pen Caveat':'Caveat 手写'};
+/* 字体（V9.3 起加上 写信 Letter 的全部字体，族名前缀 LT）：[族名, 显示名, 分组] */
+const FONT_LIST=[
+ ['V3 NotoSansSC','思源黑体','中文'],['V3 NotoSerifSC','思源宋体','中文'],['V3 LXGWWenKai','霞鹜文楷','中文'],['V3 ZCOOLXiaoWei','站酷小薇','中文'],['V3 ZCOOLKuaiLe','站酷快乐','中文'],
+ ['LT ChironGoRound','昭源甜圆','中文'],['LT LXGWMarker','霞鹜漫黑','中文'],['LT SmileySans','得意黑','中文'],['LT ChillRound','寒蝉全圆体','中文'],['LT MaoKen','猫啃糖圆','中文'],['LT YouShe','优设标题黑','中文'],['LT Xuandong','玄冬楷书','中文'],
+ ['Pen LongCang','龙藏行书','手写'],['Pen Yozai','悠哉钢笔','手写'],['Pen Xiaolai','小赖手写','手写'],['Pen Caveat','Caveat 手写','手写'],['LT Dancing','Dancing 花体','手写'],
+ ['LT Lora','Lora 衬线','英文'],['LT Crimson','Crimson 书卷','英文'],['LT EBGaramond','EB Garamond 古典','英文'],['LT Playfair','Playfair 优雅','英文'],['LT Cormorant','Cormorant 雅致','英文'],['LT Baskerville','Baskerville 书信','英文'],['LT CourierPrime','Courier Prime 打字机','英文'],['LT Anonymous','Anonymous 等宽','英文'],['LT SpecialElite','Special Elite 打字机','英文']];
+const FONT_OK=FONT_LIST.map(f=>f[0]);
+const FONT_NAME=Object.fromEntries(FONT_LIST.map(f=>[f[0],f[1]]));
 const FONT_FALLBACK='"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
 const FILTERS=[['none','原图'],['bw','黑白'],['film','胶片'],['warm','暖调'],['cool','冷调'],['vintage','复古'],['fade','褪色'],['soft','柔光'],['contrast','高对比'],['tealorange','青橙']];
 const FILTER_KEYS=FILTERS.map(f=>f[0]);
@@ -31,7 +37,8 @@ function photoObject(photoId,x,y,w,h,role,extra){return Object.assign({id:uid(),
 
 /* ---------- 文字 ---------- */
 function mdFont(o){return '"'+o.font+'", '+FONT_FALLBACK}
-function textRows(o,c){c=c||measure;return CardMd.layout(c,CardMd.parse(o.text),Math.max(20,o.w),o.size,o.lineHeight||1.25,String(o.weight||400),mdFont(o))}
+function textRows(o,c){c=c||measure;return CardMd.layout(c,CardMd.parse(o.text),Math.max(20,o.w),o.size,o.lineHeight||1.25,String(o.weight||400),mdFont(o),{ls:o.ls||0})}
+function textFonts(o){const f=new Set([o.font]);String(o.text).replace(/<span[^>]*\sf="([^"]+)"/gi,(m,x)=>{if(FONT_OK.includes(x))f.add(x);return m});return[...f]}
 function textBlockHeight(o,c){return Math.max(o.size*(o.lineHeight||1.25),CardMd.height(textRows(o,c)))}
 function textInkWidth(o,c){return CardMd.width(textRows(o,c))}
 /* 单行最宽处正好铺满 w（不换行）时的字号 */
@@ -132,11 +139,20 @@ function drawImage(c,o,photos,opt){
   PhotoFrames.drawFramed(c,{w:o.w,h:o.h,frame:fr,seed:Number.isFinite(o.seed)?o.seed:1,bw:o.bw,img:prf||photoCanvas(o,photos),SC:1,tape:true,blur:Math.min(o.w,o.h)*.05,dy:Math.min(o.w,o.h)*.015});
   c.restore();
 }
+/* 阴影预设（V9.3）：按字号算，换尺寸也一样 */
+const SHADOWS={soft:{n:'柔和',blur:.12,dx:0,dy:.05,a:.45},hard:{n:'硬投影',blur:0,dx:.05,dy:.06,a:1},glow:{n:'发光',blur:.35,dx:0,dy:0,a:.9},long:{n:'浮起',blur:.04,dx:.02,dy:.03,a:.7}};
+function hexRgba(hex,a){const n=parseInt(String(hex).slice(1),16);return 'rgba('+(n>>16)+','+(n>>8&255)+','+(n&255)+','+a+')'}
 function drawText(c,o){const face=mdFont(o),rows=textRows(o,c),op=o.opacity==null?1:o.opacity;
-  const run=(g,ox,oy)=>{const ax=ox+(o.align==='center'?o.w/2:o.align==='right'?o.w:0);let y=oy;rows.forEach(r=>{CardMd.drawRow(g,r,ax,y,o.align||'left',o.color,o.color,face);y+=r.lh})};
+  const sh=o.shadow&&SHADOWS[o.shadow],stroke=o.stroke&&HEX.test(o.stroke)&&o.strokeW>0;
+  const run=(g,ox,oy)=>{const ax=ox+(o.align==='center'?o.w/2:o.align==='right'?o.w:0),k=scaleOf(g);
+    const pass=(fx)=>{let y=oy;rows.forEach(r=>{CardMd.drawRow(g,r,ax,y,o.align||'left',o.color,o.color,face,fx);y+=r.lh})};
+    if(sh){g.save();g.shadowColor=hexRgba(HEX.test(o.shadowColor)?o.shadowColor:(o.shadow==='glow'?'#ffffff':'#000000'),sh.a);g.shadowBlur=sh.blur*o.size*k;g.shadowOffsetX=sh.dx*o.size*k;g.shadowOffsetY=sh.dy*o.size*k;
+      if(stroke)pass({pass:'stroke',stroke:o.stroke,strokeW:o.strokeW});else pass({pass:'fill'});g.restore()}
+    if(stroke)pass({pass:'stroke',stroke:o.stroke,strokeW:o.strokeW});
+    pass({pass:'fill'})};
   if(op>=.999){run(c,o.x,o.y);return}
   /* card-md 内部会重设透明度，所以半透明文字先画到临时画布再整体叠上 */
-  const pad=o.size*.6,h=CardMd.height(rows)+pad*2,w=o.w+pad*2,tr=c.getTransform(),k=Math.max(.05,Math.hypot(tr.a,tr.b));
+  const pad=o.size*.9,h=CardMd.height(rows)+pad*2,w=o.w+pad*2,tr=c.getTransform(),k=Math.max(.05,Math.hypot(tr.a,tr.b));
   const off=document.createElement('canvas');off.width=Math.max(1,Math.ceil(w*k));off.height=Math.max(1,Math.ceil(h*k));const g=off.getContext('2d');g.scale(k,k);run(g,pad,pad);
   c.globalAlpha=op;c.drawImage(off,o.x-pad,o.y-pad,w,h);c.globalAlpha=1}
 /* 绘制顺序：底层形状 → 照片 → 盖在照片上的形状（遮罩）→ 文字。同类内部按数组顺序。 */
@@ -147,7 +163,7 @@ function paintScene(c,s,photos,opt){
   opt=opt||{};const S=Math.min(s.w,s.h),pr=s.print&&s.print.on&&!opt.noPrint&&typeof printImage==='function',keep=pr&&s.print.keepText;
   c.save();c.fillStyle=s.bg;c.fillRect(0,0,s.w,s.h);
   const dark=luminance(s.bg)<.35,iopt=Object.assign({darkPlaceholder:dark,S},opt),texts=[];
-  for(const o of paintOrder(s.objects)){if(keep&&o.type==='text'){texts.push(o);continue}c.save();if(o.type==='shape')drawShape(c,o);else if(o.type==='image')drawImage(c,o,photos,iopt);else drawText(c,o);c.restore()}
+  for(const o of paintOrder(s.objects)){if(opt&&opt.skip===o.id)continue;if(keep&&o.type==='text'){texts.push(o);continue}c.save();if(o.type==='shape')drawShape(c,o);else if(o.type==='image')drawImage(c,o,photos,iopt);else drawText(c,o);c.restore()}
   if(pr){const k=scaleOf(c),cv=c.canvas,out=printImage(cv,s.print,S/1000*k);c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(out,0,0);c.restore()}
   for(const o of texts){c.save();drawText(c,o);c.restore()}
   c.restore();
@@ -196,6 +212,8 @@ function validateProject(s){
       if(typeof o.text!=='string'||o.text.length>100000||!Number.isFinite(o.size))bad('文字参数无效');
       o.size=clamp(o.size,8,600);if(!FONT_OK.includes(o.font))o.font='V3 NotoSansSC';if(![400,600,700,900].includes(o.weight))o.weight=400;
       if(!['left','center','right'].includes(o.align))o.align='left';if(!HEX.test(o.color))o.color='#1a1a18';o.lineHeight=clamp(Number.isFinite(o.lineHeight)?o.lineHeight:1.25,.8,3);
+      if(o.ls!==undefined)o.ls=Number.isFinite(o.ls)?clamp(o.ls,-.2,1.5):0;if(o.stroke!==undefined&&!HEX.test(o.stroke))delete o.stroke;if(o.strokeW!==undefined)o.strokeW=Number.isFinite(o.strokeW)?clamp(o.strokeW,0,.25):0;
+      if(o.shadow!==undefined&&!SHADOWS[o.shadow])delete o.shadow;if(o.shadowColor!==undefined&&!HEX.test(o.shadowColor))delete o.shadowColor;
     }
     return true;
   });

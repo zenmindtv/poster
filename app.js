@@ -5,7 +5,7 @@ const art=$('art'),actx=art.getContext('2d'),ov=$('ov'),octx=ov.getContext('2d')
 const SEL_COLOR='#d9472b',GUIDE='#ff2d87';
 let DEMO=[];
 const st={photos:[],scene:null};
-let sel=null,hover=null,crop=false,drag=null,guides=[],hist=[],fut=[],editing=null,tab='tpl',cat='all';
+let textEditId=null,sel=null,hover=null,crop=false,drag=null,guides=[],hist=[],fut=[],editing=null,tab='tpl',cat='all';
 const view={k:1};
 const allPhotos=()=>st.photos.concat(DEMO);
 const S=()=>st.scene;
@@ -35,7 +35,7 @@ function remember(){hist.push(JSON.stringify(S()));if(hist.length>60)hist.shift(
 function beginEdit(key){if(editing!==key){remember();editing=key}}
 function endEdit(){editing=null}
 function syncHistory(){$('undo').disabled=!hist.length;$('redo').disabled=!fut.length}
-function undo(){if(!hist.length)return;fut.push(JSON.stringify(S()));st.scene=JSON.parse(hist.pop());endEdit();if(!cur())sel=null;changed(true)}
+function undo(){if(TE.o){finishTextEdit();return}if(!hist.length)return;fut.push(JSON.stringify(S()));st.scene=JSON.parse(hist.pop());endEdit();if(!cur())sel=null;changed(true)}
 function redo(){if(!fut.length)return;hist.push(JSON.stringify(S()));st.scene=JSON.parse(fut.pop());endEdit();if(!cur())sel=null;changed(true)}
 
 /* ---------- 刷新 ---------- */
@@ -46,9 +46,9 @@ let printT=0;
 function paintPreview(opt){const s=S(),d=window.devicePixelRatio||1,W=Math.max(1,Math.round(s.w*view.k*d)),H=Math.max(1,Math.round(s.h*view.k*d));
   if(art.width!==W||art.height!==H){art.width=W;art.height=H}actx.setTransform(W/s.w,0,0,H/s.h,0,0);paintScene(actx,s,allPhotos(),opt);actx.setTransform(1,0,0,1,0,0)}
 function renderNow(){const s=S();fit();
-  const whole=s.print&&s.print.on;paintPreview({noPrint:whole});drawOverlay();
+  const whole=s.print&&s.print.on;paintPreview({noPrint:whole,skip:textEditId});drawOverlay();if(TE.o)teStyleBox();
   /* 整张印刷要逐像素算一遍，先显示原样，停手 0.25 秒后再算印刷版 */
-  clearTimeout(printT);if(whole){hint('印刷效果计算中…');printT=setTimeout(()=>{if(drag&&drag.moved)return;paintPreview();drawOverlay();if($('hint').textContent==='印刷效果计算中…')hint(crop?'拖动照片调整取景 · 滚轮缩放 · 按 Esc 或点外面结束':'')},250)}}
+  clearTimeout(printT);if(whole){hint('印刷效果计算中…');printT=setTimeout(()=>{if(drag&&drag.moved)return;paintPreview({skip:textEditId});drawOverlay();if($('hint').textContent==='印刷效果计算中…')hint(crop?'拖动照片调整取景 · 滚轮缩放 · 按 Esc 或点外面结束':'')},250)}}
 function changed(structural){render();syncHistory();if(structural){buildInspector();refreshPanes()}else liveInspector();thumbsDirty=true;scheduleThumbs();scheduleSave();syncDoc()}
 function syncDoc(){const s=S(),t=TEMPLATES[s.layout];$('docTpl').textContent=t?t.name:'自定义版面';$('docSize').textContent=(RATIO_LABEL[s.ratio]||s.ratio)+' · '+s.w+'×'+s.h}
 function fit(){const s=S(),r=stage.getBoundingClientRect(),pad=r.width<600?24:64,k=Math.max(.02,Math.min((r.width-pad)/s.w,(r.height-pad)/s.h)),w=Math.round(s.w*k),hh=Math.round(s.h*k),d=window.devicePixelRatio||1;
@@ -83,7 +83,7 @@ function snap(o,a,dx,dy){
   const best=(edges,targets)=>{let r=null;for(const e of edges)for(const t of targets){const d=t-e;if(Math.abs(d)<thr&&(!r||Math.abs(d)<Math.abs(r.d)))r={d,t}}return r};
   const bx=best([b0.x,b0.x+b0.w/2,b0.x+b0.w],xs),by=best([b0.y,b0.y+b0.h/2,b0.y+b0.h],ys);guides=[];
   if(bx){dx+=bx.d;guides.push({x:bx.t})}if(by){dy+=by.d;guides.push({y:by.t})}return[dx,dy]}
-ov.addEventListener('pointerdown',e=>{if(e.button!==0)return;ov.focus();const p=pt(e),hd=handleAt(p);let o=hd?cur():hitTest(p);
+ov.addEventListener('pointerdown',e=>{if(e.button!==0)return;if(TE.o)finishTextEdit();ov.focus();const p=pt(e),hd=handleAt(p);let o=hd?cur():hitTest(p);
   if(crop&&cur()&&cur().type==='image'&&(!o||o.id!==sel)){const c=cur(),b=bounds(c);if(!(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h)){crop=false;hint('')}else o=c}
   if(!o){if(sel){sel=null;crop=false;hint('');changed(true)}return}
   if(o.id!==sel){sel=o.id;crop=false;hint('');buildInspector();refreshPanes()}
@@ -105,7 +105,7 @@ function endDrag(){if(!drag)return;const moved=drag.moved;drag=null;guides=[];if
 ov.addEventListener('pointerup',endDrag);ov.addEventListener('pointercancel',endDrag);
 ov.addEventListener('pointerleave',()=>{if(hover&&!drag){hover=null;drawOverlay()}});
 ov.addEventListener('dblclick',e=>{const o=hitTest(pt(e));if(!o)return;sel=o.id;
-  if(o.type==='text'){buildInspector();const ta=$('iText');if(ta){ta.focus();ta.select();ta.classList.remove('flash');void ta.offsetWidth;ta.classList.add('flash')}}
+  if(o.type==='text'){startTextEdit(o)}
   else toggleCrop()});
 let wheelT=0;ov.addEventListener('wheel',e=>{const o=cur();if(!o||o.type!=='image')return;e.preventDefault();if(!wheelT)remember();clearTimeout(wheelT);wheelT=setTimeout(()=>{wheelT=0;changed(false)},300);o.zoom=clamp((o.zoom||1)*Math.exp(-e.deltaY*.0015),1,5);render();liveInspector()},{passive:false});
 function toggleCrop(){const o=cur();if(!o||o.type!=='image')return;crop=!crop;hint(crop?'拖动照片调整取景 · 滚轮缩放 · 按 Esc 或点外面结束':'');buildInspector();render()}
@@ -143,7 +143,7 @@ function removePhoto(pid){const used=S().objects.filter(o=>o.photoId===pid).leng
 
 /* ---------- 模板、比例、配色 ---------- */
 function carryFor(s){const c=collectCarry(s,st.photos.length?st.photos:DEMO);if(st.photos.length)c.photos=c.photos.filter(id=>!isDemo(id));return c}
-async function ensureFonts(s){const need=[...new Set(s.objects.filter(o=>o.type==='text').map(o=>o.font))].filter(f=>{try{return!document.fonts.check('40px "'+f+'"','字')}catch(e){return false}});if(!need.length)return false;await Promise.all(need.map(f=>document.fonts.load('40px "'+f+'"','字Aa').catch(()=>{})));return true}
+async function ensureFonts(s){const need=[...new Set(s.objects.filter(o=>o.type==='text').flatMap(textFonts))].filter(f=>{try{return!document.fonts.check('40px "'+f+'"','字')}catch(e){return false}});if(!need.length)return false;await Promise.all(need.map(f=>document.fonts.load('40px "'+f+'"','字Aa').catch(()=>{})));return true}
 async function applyTemplate(id){const s=S(),t=TEMPLATES[id];remember();const carry=carryFor(s);let next=buildTemplateScene(id,s.ratio,null,carry);if(await ensureFonts(next))next=buildTemplateScene(id,s.ratio,null,carry);
   const swp=printMap(PALETTES[s.palette],PALETTES[next.palette]);next.print=s.print;remapPrint(next.print,swp);next.objects.forEach(o=>{if(o.print&&o.type==='image')remapPrint(o.print,swp)});st.scene=next;sel=null;crop=false;hint('');changed(true);const need=t.photos-carry.photos.length;
   toast('已换成「'+t.name+'」'+(need>0&&st.photos.length?'，还差 '+need+' 张照片，可以从左侧「照片」拖进来':'，改过的文字和照片都保留了'))}
@@ -229,7 +229,10 @@ function textInspector(I,o){const P=pal(),ch=(k,v)=>{remember();o[k]=v;o.styled=
   I.append(h('div',{class:'ih'},h('span',{class:'tag'},'文字'),h('h2',{},o.role||'文字'),...headActions()));
   const ta=h('textarea',{id:'iText',value:o.text,rows:Math.min(7,Math.max(2,o.text.split('\n').length)),oninput:()=>{beginEdit('it'+o.id);o.text=ta.value;render();const t2=document.querySelector('#tlist textarea[data-id="'+o.id+'"]');if(t2)t2.value=ta.value},onchange:()=>{endEdit();changed(false)}});CardMd.bindKeys(ta);
   I.append(row(o.vertical?'内容（竖排：每行一个字）':'内容',ta));
-  const fs=h('select',{onchange:()=>{remember();o.font=fs.value;o.styled=true;document.fonts.load('40px "'+fs.value+'"','字Aa').then(()=>changed(true))}},...FONT_OK.map(f=>h('option',{value:f,selected:o.font===f},FONT_NAME[f]||f)));
+  I.append(h('div',{class:'row'},h('button',{class:'toggle',title:'也可以直接双击画布上的文字',onclick:()=>startTextEdit(o)},'在画布上编辑 · 选字改样式（双击文字）')));
+  if(/<span/i.test(o.text))I.append(h('p',{class:'note',style:'margin:-6px 0 12px'},'这段文字里有局部样式（<span …> 标记）。在画布上编辑最直观；在这里改时别删掉标记。'));
+  const fg={};FONT_LIST.forEach(f=>(fg[f[2]]=fg[f[2]]||[]).push(f));
+  const fs=h('select',{onchange:()=>{remember();o.font=fs.value;o.styled=true;document.fonts.load('40px "'+fs.value+'"','字Aa').then(()=>changed(true))}},...Object.keys(fg).map(g=>h('optgroup',{label:g},...fg[g].map(f=>h('option',{value:f[0],selected:o.font===f[0]},f[1])))));
   I.append(row('字体',fs));
   I.append(rangeRow('字号','size'+o.id,8,600,1,()=>Math.round(o.size),v=>o.size=v,v=>Math.round(v)+' px'));
   I.append(row('粗细',seg([[400,'常规'],[600,'中粗'],[700,'粗'],[900,'特粗']],o.weight,v=>ch('weight',v))));
@@ -237,6 +240,14 @@ function textInspector(I,o){const P=pal(),ch=(k,v)=>{remember();o[k]=v;o.styled=
   const cols=[...new Set([P.ink,P.accent,P.muted,P.bg,'#ffffff','#1a1a18'])],ci=h('input',{type:'color',value:HEX.test(o.color)?o.color:'#000000',title:'自定义颜色',oninput:()=>{beginEdit('c'+o.id);o.color=ci.value;o.styled=true;render()},onchange:()=>{endEdit();changed(true)}});
   I.append(row('颜色',h('div',{class:'swatches'},...cols.map(c=>h('button',{class:o.color.toLowerCase()===c.toLowerCase()?'on':'',style:'background:'+c,title:c,onclick:()=>ch('color',c)})),ci)));
   I.append(rangeRow('行距','lh'+o.id,.8,2.5,.05,()=>o.lineHeight||1.25,v=>{o.lineHeight=v;o.styled=true},v=>v.toFixed(2)));
+  I.append(rangeRow('字距','ls'+o.id,-.1,1,.01,()=>o.ls||0,v=>{o.ls=Math.abs(v)<.005?0:v;o.styled=true},v=>(v>0?'+':'')+v.toFixed(2)+' 字'));
+  I.append(row('排列',seg([['h','横排'],['v','竖排']],o.vertical?'v':'h',v=>{if((v==='v')===!!o.vertical)return;remember();toggleVertical(o);changed(true)})));
+  const sc=h('input',{type:'color',value:HEX.test(o.stroke)?o.stroke:(luminance(o.color)>.5?'#1a1a18':'#ffffff'),title:'描边颜色',oninput:()=>{beginEdit('sc'+o.id);o.stroke=sc.value;if(!o.strokeW)o.strokeW=.04;o.styled=true;render()},onchange:()=>{endEdit();changed(true)}});
+  I.append(row('描边',h('div',{class:'swatches'},h('button',{class:!o.strokeW?'on':'',title:'无描边',style:'background:linear-gradient(135deg,#fff 45%,#d9472b 45%,#d9472b 55%,#fff 55%)',onclick:()=>{remember();o.strokeW=0;changed(true)}}),...[...new Set([P.bg,'#ffffff','#1a1a18',P.accent])].map(c=>h('button',{class:o.strokeW&&o.stroke&&o.stroke.toLowerCase()===c.toLowerCase()?'on':'',style:'background:'+c,title:c,onclick:()=>{remember();o.stroke=c;if(!o.strokeW)o.strokeW=.04;o.styled=true;changed(true)}})),sc)));
+  if(o.strokeW)I.append(rangeRow('描边粗细','sw'+o.id,.01,.2,.005,()=>o.strokeW,v=>{o.strokeW=v;o.styled=true},v=>Math.round(v*100)+'%'));
+  I.append(row('阴影',seg([['','无'],...Object.entries(SHADOWS).map(([k,v])=>[k,v.n])],o.shadow||'',v=>{remember();if(v)o.shadow=v;else delete o.shadow;o.styled=true;changed(true)})));
+  if(o.shadow){const shc=h('input',{type:'color',value:HEX.test(o.shadowColor)?o.shadowColor:(o.shadow==='glow'?'#ffffff':'#000000'),oninput:()=>{beginEdit('shc'+o.id);o.shadowColor=shc.value;render()},onchange:()=>{endEdit();changed(true)}});
+    I.append(row('阴影颜色',h('div',{class:'swatches'},...[...new Set(['#000000','#ffffff',P.accent,P.ink])].map(c=>h('button',{class:(o.shadowColor||'').toLowerCase()===c.toLowerCase()?'on':'',style:'background:'+c,onclick:()=>{remember();o.shadowColor=c;changed(true)}})),shc)))}
   I.append(rangeRow('不透明度','op'+o.id,10,100,1,()=>Math.round((o.opacity==null?1:o.opacity)*100),v=>o.opacity=v/100,v=>Math.round(v)+'%'));
   I.append(h('details',{class:'more'},h('summary',{},'位置与文字框宽度'),h('div',{class:'in grid3'},numBox('X','x'+o.id,()=>o.x,v=>o.x=v),numBox('Y','y'+o.id,()=>o.y,v=>o.y=v),numBox('宽','w'+o.id,()=>o.w,v=>o.w=Math.max(40,v)))))}
 function imageInspector(I,o){const p=photoById(o.photoId);
@@ -307,7 +318,7 @@ function liveInspector(){const o=cur();if(!o)return;document.querySelectorAll('#
   const sz=document.querySelector('#insp [data-live^="size"]');if(sz&&o.type==='text'){sz.value=Math.round(o.size);sz.previousSibling.querySelector('b').textContent=Math.round(o.size)+' px'}}
 
 /* ---------- 键盘 ---------- */
-document.addEventListener('keydown',e=>{const tag=e.target.tagName,typing=/INPUT|TEXTAREA|SELECT/.test(tag),mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+document.addEventListener('keydown',e=>{const tag=e.target.tagName,typing=/INPUT|TEXTAREA|SELECT/.test(tag)||e.target.isContentEditable,mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
   if(mod&&k==='s'){e.preventDefault();saveProject();return}if(mod&&k==='o'){e.preventDefault();$('projectFile').click();return}
   if(typing)return;
   if(mod&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}if(mod&&k==='y'){e.preventDefault();redo();return}
@@ -330,7 +341,7 @@ async function openProject(f){try{const v=validateProject(JSON.parse(await f.tex
 $('projectFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openProject(f)};
 async function exportImage(type){$('fileMenu').open=false;const s=S(),empty=s.objects.filter(o=>o.type==='image'&&!o.hidden&&!photoById(o.photoId)).length;
   if(empty&&!confirm('还有 '+empty+' 个照片框是空的，导出后会是灰色占位。仍然导出吗？'))return;
-  await Promise.all([...new Set(s.objects.filter(o=>o.type==='text').map(o=>o.font))].map(f=>document.fonts.load('40px "'+f+'"','字Aa').catch(()=>{})));
+  await Promise.all([...new Set(s.objects.filter(o=>o.type==='text').flatMap(textFonts))].map(f=>document.fonts.load('40px "'+f+'"','字Aa').catch(()=>{})));
   const c=document.createElement('canvas');c.width=s.w;c.height=s.h;paintScene(c.getContext('2d'),s,allPhotos());
   const jpg=type==='jpg';c.toBlob(b=>{if(!b){toast('导出失败，请减少照片后再试',true);return}download(b,'poster-'+stamp()+(jpg?'.jpg':'.png'));toast('已导出 '+s.w+'×'+s.h+(jpg?' JPG':' PNG'))},jpg?'image/jpeg':'image/png',.92)}
 $('export').onclick=()=>exportImage('png');$('mPng2').onclick=()=>exportImage('png');$('mJpg').onclick=()=>exportImage('jpg');
@@ -360,3 +371,9 @@ window.addEventListener('beforeunload',e=>{if(savePending||saveBroken){e.prevent
   /* 手写字体比较大，后台慢慢加载，好了以后刷新缩略图 */
   Promise.all(['Pen LongCang','Pen Xiaolai'].map(f=>document.fonts.load('40px "'+f+'"','字'))).then(()=>{thumbsDirty=true;scheduleThumbs(0)}).catch(()=>{});
 })();
+
+/* 竖排（V9.3）：和模板里的竖排一样，每行一个字；局部样式跟着字走 */
+function toggleVertical(o){const ch=RT.parse(o.text);let out;
+  if(o.vertical){out=ch.filter(c=>c.ch!=='\n');delete o.vertical}
+  else{out=[];ch.filter(c=>c.ch!=='\n'&&c.ch.trim()).forEach((c,i)=>{if(i)out.push({ch:'\n',st:{}});out.push(c)});o.vertical=true;o.w=Math.max(40,Math.round(o.size*1.3));if(o.align!=='center')o.align='center'}
+  o.text=RT.serialize(out);o.styled=true}
