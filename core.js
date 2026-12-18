@@ -85,6 +85,7 @@ function shapePath(c,shape,x,y,w,h){
   else c.rect(x,y,w,h);
 }
 function drawShape(c,o){
+  if(o.block){drawBlock(c,o);return}
   if(o.shape==='motif'){if(typeof drawMotif==='function')drawMotif(c,o);return}
   c.globalAlpha=o.opacity==null?1:o.opacity;
   /* 描边线框（节日模板的边框）：line = 线宽，dash = 虚线，r = 圆角 */
@@ -159,7 +160,8 @@ function drawText(c,o){const face=mdFont(o),rows=textRows(o,c),op=o.opacity==nul
   const off=document.createElement('canvas');off.width=Math.max(1,Math.ceil(w*k));off.height=Math.max(1,Math.ceil(h*k));const g=off.getContext('2d');g.scale(k,k);run(g,pad,pad);
   c.globalAlpha=op;c.drawImage(off,o.x-pad,o.y-pad,w,h);c.globalAlpha=1}
 /* 绘制顺序：底层形状 → 照片 → 盖在照片上的形状（遮罩）→ 文字。同类内部按数组顺序。 */
-function paintOrder(objs){const a=[],b=[],c=[],d=[];for(const o of objs){if(o.hidden)continue;if(o.type==='image')b.push(o);else if(o.type==='text')d.push(o);else if(o.overlay)c.push(o);else a.push(o)}return a.concat(b,c,d)}
+/* 绘制顺序：背景色块 → 照片 → 装饰/色块 → 文字 → 放在文字上面的色块（V9.6 形状色块的 lay：bottom / mid / top） */
+function paintOrder(objs){const a=[],b=[],c=[],d=[],e=[];for(const o of objs){if(o.hidden)continue;if(o.type==='image')b.push(o);else if(o.type==='text')d.push(o);else if(o.block){(o.lay==='bottom'?a:o.lay==='top'?e:c).push(o)}else if(o.overlay)c.push(o);else a.push(o)}return a.concat(b,c,d,e)}
 function scaleOf(c){const t=c.getTransform();return Math.max(.01,Math.hypot(t.a,t.b))}
 /* opt.noPrint：拖动过程中先不算整张印刷，松手后再算 */
 function paintScene(c,s,photos,opt){
@@ -199,7 +201,7 @@ function validateProject(s){
   sc.objects=sc.objects.filter(o=>{
     if(!o||typeof o.id!=='string'||oids.has(o.id)||!['image','text','shape'].includes(o.type)||!['x','y','w'].every(k=>Number.isFinite(o[k])&&Math.abs(o[k])<=1e5))bad('对象格式无效');
     oids.add(o.id);
-    if(o.type==='shape'){if(!Number.isFinite(o.h))bad('形状参数无效');if(!SHAPE_OK.includes(o.shape))o.shape='rect';if(o.accent&&s.version<9)return false;/* 旧版自动点缀色块不再导入 */
+    if(o.type==='shape'){if(!Number.isFinite(o.h))bad('形状参数无效');if(o.block){sanitizeBlock(o);return true}if(!SHAPE_OK.includes(o.shape))o.shape='rect';if(o.accent&&s.version<9)return false;/* 旧版自动点缀色块不再导入 */
       if(o.shape==='motif'){if(typeof MOTIFS==='undefined'||!MOTIFS[o.motif])return false;o.colors=(Array.isArray(o.colors)?o.colors:[]).filter(c=>HEX.test(c)).slice(0,6);o.rot=Number.isFinite(o.rot)?clamp(o.rot,-180,180):0;o.seed=Number.isFinite(o.seed)?o.seed:7}
       if(o.line!==undefined)o.line=Number.isFinite(o.line)?clamp(o.line,0,200):0;if(o.dash!==undefined&&!(Array.isArray(o.dash)&&o.dash.length<=4&&o.dash.every(Number.isFinite)))delete o.dash;if(o.r!==undefined)o.r=Number.isFinite(o.r)?clamp(o.r,0,2000):0}
     if(o.type==='image'){
