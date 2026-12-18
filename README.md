@@ -1,6 +1,6 @@
 # 海报设计 (Poster)
 
-海报设计（Poster）V9.7 的静态网站，发布在 https://poster.zenmind.club 。
+海报设计（Poster）V9.8 的静态网站，发布在 https://poster.zenmind.club 。
 
 `index.html`、`app.js`、`core.js`、`print.js`、`motifs.js`、`templates.js`、`demo.js`、`card-md.js`（文字排版，含 V9.3 的局部样式）、`textedit.js`（画布上直接编辑文字）、`localfonts.js`（本机字体，只存在浏览器里）、`shapes.js`（形状色块）、`colorpick.js`（彩色铅笔色卡、吸管）、`photo-frames.js` 和 `fonts/` 都放在仓库根目录，要保持在一起。没有构建步骤，Cloudflare Pages 直接发布这些静态文件；本地用 file:// 打开也能用。
 

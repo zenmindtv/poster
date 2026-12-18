@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>海报设计 · Poster V9.7</title>
+<title>海报设计 · Poster V9.8</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2214%22%20fill%3D%22%231d1c1a%22/%3E%3Crect%20x%3D%2217%22%20y%3D%2211%22%20width%3D%2230%22%20height%3D%2242%22%20rx%3D%222%22%20fill%3D%22%23f6f0e1%22/%3E%3Ccircle%20cx%3D%2237.4%22%20cy%3D%2222.3%22%20r%3D%224.8%22%20fill%3D%22%23d9472b%22/%3E%3Cpath%20d%3D%22M17%2037l10.5-7.5%208%206%205.5-3.4%206%204v2.7H17z%22%20fill%3D%22%231d1c1a%22/%3E%3Crect%20x%3D%2221.2%22%20y%3D%2242%22%20width%3D%2217.4%22%20height%3D%221.9%22%20rx%3D%22.95%22%20fill%3D%22%231d1c1a%22/%3E%3Crect%20x%3D%2221.2%22%20y%3D%2246.2%22%20width%3D%2210.8%22%20height%3D%221.9%22%20rx%3D%22.95%22%20fill%3D%22%231d1c1a%22%20opacity%3D%22.55%22/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:"Pen Caveat";src:url(fonts/Caveat.woff2) format("woff2");font-weight:400 700;font-display:block}
 @font-face{font-family:"Pen LongCang";src:url(fonts/LongCang.woff2) format("woff2");font-display:block}
@@ -37,8 +38,8 @@ button{cursor:pointer}
 /* 顶栏 */
 .top{height:var(--top);display:flex;align-items:center;gap:12px;padding:0 14px 0 18px;border-bottom:1px solid var(--line);background:var(--panel)}
 .brand{display:flex;align-items:center;gap:10px;font:600 16px/1 "Songti SC","STSong","Noto Serif SC",Georgia,serif;letter-spacing:.04em;white-space:nowrap}
-.brand i{width:22px;height:22px;border-radius:5px;background:var(--ink);position:relative;overflow:hidden}
-.brand i::after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:var(--acc);right:-3px;top:-3px}
+.brand .bmark{width:24px;height:24px;flex:none}
+.restart{display:inline-flex;align-items:center;gap:5px;margin-left:12px;height:30px;padding:0 12px;border:1px solid var(--line2);border-radius:999px;background:var(--panel);color:var(--ink);font:500 12.5px/1 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer;white-space:nowrap}.restart svg{width:14px;height:14px}.restart:hover{border-color:var(--acc);color:var(--acc)}
 .brand small{font:500 11px/1 -apple-system,sans-serif;color:var(--faint);letter-spacing:0;border:1px solid var(--line2);border-radius:999px;padding:3px 7px}
 .doc{flex:1;min-width:0;display:flex;justify-content:center;align-items:center;gap:10px;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden}
 .doc b{color:var(--ink);font-weight:600}.doc .dot{width:3px;height:3px;border-radius:50%;background:var(--faint)}
@@ -213,7 +214,8 @@ kbd{font:11px ui-monospace,Menlo,monospace;padding:1px 6px;border:1px solid var(
 </style></head><body>
 <div class="loading" id="loading"><i></i>正在载入字体…</div>
 <header class="top">
-  <div class="brand"><i></i>海报设计<small>V9.7</small></div>
+  <div class="brand"><svg class="bmark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="14" fill="#1d1c1a"/><rect x="17" y="11" width="30" height="42" rx="2" fill="#f6f0e1"/><circle cx="37.4" cy="22.3" r="4.8" fill="#d9472b"/><path d="M17 37l10.5-7.5 8 6 5.5-3.4 6 4v2.7H17z" fill="#1d1c1a"/><rect x="21.2" y="42" width="17.4" height="1.9" rx=".95" fill="#1d1c1a"/><rect x="21.2" y="46.2" width="10.8" height="1.9" rx=".95" fill="#1d1c1a" opacity=".55"/></svg>海报设计<small>V9.8</small></div>
+  <button class="restart" id="restart" type="button" title="清空所有文字、上传的照片、形状和装饰，回到初始模板"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 109.2-3.3"/><path d="M12.4 1.8v3.1H9.3"/></svg>重新开始</button>
   <a class="ghdl" href="https://github.com/zenmindtv/poster/releases/latest" target="_blank" rel="noopener" aria-label="下载桌面版（GitHub）" data-tip="下载海报设计桌面版 · Windows / Mac（GitHub）"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
   <div class="doc"><b id="docTpl">—</b><span class="dot"></span><span id="docSize"></span><span class="dot"></span><span id="saveState">已自动保存</span></div>
   <div class="tb">
@@ -291,16 +293,16 @@ kbd{font:11px ui-monospace,Menlo,monospace;padding:1px 6px;border:1px solid var(
 <div id="toast"><span id="toastMsg"></span><button id="toastBtn"></button></div>
 <input type="file" id="projectFile" accept=".json,application/json" hidden>
 <input type="file" id="file1" accept="image/*" hidden>
-<script src="photo-frames.js?v=9.7"></script>
-<script src="card-md.js?v=9.7"></script>
-<script src="core.js?v=9.7"></script>
-<script src="print.js?v=9.7"></script>
-<script src="motifs.js?v=9.7"></script>
-<script src="templates.js?v=9.7"></script>
-<script src="demo.js?v=9.7"></script>
-<script src="localfonts.js?v=9.7"></script>
-<script src="colorpick.js?v=9.7"></script>
-<script src="shapes.js?v=9.7"></script>
-<script src="app.js?v=9.7"></script>
-<script src="textedit.js?v=9.7"></script>
+<script src="photo-frames.js?v=9.8"></script>
+<script src="card-md.js?v=9.8"></script>
+<script src="core.js?v=9.8"></script>
+<script src="print.js?v=9.8"></script>
+<script src="motifs.js?v=9.8"></script>
+<script src="templates.js?v=9.8"></script>
+<script src="demo.js?v=9.8"></script>
+<script src="localfonts.js?v=9.8"></script>
+<script src="colorpick.js?v=9.8"></script>
+<script src="shapes.js?v=9.8"></script>
+<script src="app.js?v=9.8"></script>
+<script src="textedit.js?v=9.8"></script>
 </body></html>

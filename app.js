@@ -366,6 +366,10 @@ async function copyImage(k){$('copyMenu').open=false;copySize=k;try{localStorage
   try{await navigator.clipboard.write([new ClipboardItem({'image/png':make})]);toast('已复制 '+d.w+'×'+d.h+'，可以直接粘贴（Ctrl+V / ⌘V）')}
   catch(e){toast('复制没成功：浏览器可能没给剪贴板权限，请用「导出 PNG」',true)}}
 $('export').onclick=()=>exportImage('png');$('mPng2').onclick=()=>exportImage('png');$('mJpg').onclick=()=>exportImage('jpg');
+/* 重新开始（V9.8）：清空文字、上传的照片、形状、装饰，回到初始模板；不能撤销 */
+$('restart').onclick=()=>{if(!confirm('重新开始？\n\n会清空所有文字、上传的照片、形状和装饰，回到初始模板和示例照片。\n这一步不能撤销。需要的话先用「文件 → 保存项目文件」存一份。'))return;
+  if(TE.o)finishTextEdit();st.photos=[];st.scene=buildTemplateScene('hero',S().ratio,null,{photos:DEMO.map(p=>p.id)});
+  hist.length=0;fut.length=0;sel=null;crop=false;hover=null;syncHistory();setTab('tpl');changed(true);toast('已重新开始')};
 $('mSave').onclick=saveProject;$('mOpen').onclick=()=>{$('fileMenu').open=false;$('projectFile').click()};
 $('mNew').onclick=()=>{$('fileMenu').open=false;if(!confirm('新建一张海报？当前画面会被替换（可以撤销），照片素材保留。'))return;remember();st.scene=buildTemplateScene('hero',S().ratio,null,{photos:(st.photos.length?st.photos:DEMO).map(p=>p.id)});sel=null;changed(true)};
 document.addEventListener('click',e=>{const m=$('fileMenu');if(m.open&&!m.contains(e.target))m.open=false});
