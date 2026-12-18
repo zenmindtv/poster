@@ -27,7 +27,7 @@ let box=null,target=null;
 function close(){if(box){box.remove();box=null;target=null;document.removeEventListener('mousedown',outside,true);document.removeEventListener('keydown',esc,true)}}
 function outside(e){if(box&&!box.contains(e.target)&&e.target!==target)close()}
 function esc(e){if(e.key==='Escape'){e.stopPropagation();close()}}
-function apply(input,hex,final){hex=hex.toLowerCase();input.value=hex;input.dispatchEvent(new Event('input',{bubbles:true}));if(final){input.dispatchEvent(new Event('change',{bubbles:true}));remember(hex)}}
+function apply(input,hex,final){hex=hex.toLowerCase();input.value=hex;input.style.setProperty('--cur',hex);input.dispatchEvent(new Event('input',{bubbles:true}));if(final){input.dispatchEvent(new Event('change',{bubbles:true}));remember(hex)}}
 function nameOf(hex){const p=!EN&&PENCILS.find(x=>x[1]===hex.toLowerCase());return p?p[0]:hex}
 function open(input){close();target=input;
   if(!document.getElementById('cpk-css')){const s=document.createElement('style');s.id='cpk-css';s.textContent=css;document.head.appendChild(s)}
@@ -51,6 +51,16 @@ function open(input){close();target=input;
   hexIn.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){let v=hexIn.value.trim();if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-f]{3}$/i.test(v))v='#'+v.slice(1).split('').map(c=>c+c).join('');if(HEXRE.test(v)){apply(input,v,true);close()}else hexIn.select()}});
   box.addEventListener('mouseover',e=>{const b=e.target.closest('[data-c]');if(b){box.querySelector('.tools .sw').style.background=b.dataset.c;box.querySelector('h4 .cur').textContent=nameOf(b.dataset.c)}});
   setTimeout(()=>{document.addEventListener('mousedown',outside,true);document.addEventListener('keydown',esc,true)})}
+/* 取色框外观：彩虹圈 + 中间是当前颜色，一看就知道「点这里有更多颜色」 */
+const ringCss=`input[type=color].cpk-in{-webkit-appearance:none;appearance:none;border:0!important;padding:0!important;border-radius:50%!important;cursor:pointer;
+  background:radial-gradient(circle,var(--cur,#fff) 0 40%,#fff 41% 51%,transparent 52%),conic-gradient(#e5482e,#f5a623,#f7e04b,#7cbf4a,#2bb3a3,#3c6fd1,#8a4fb8,#d9457e,#e5482e)!important;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+input[type=color].cpk-in::-webkit-color-swatch-wrapper{padding:0}input[type=color].cpk-in::-webkit-color-swatch{opacity:0}input[type=color].cpk-in::-moz-color-swatch{opacity:0}
+input[type=color].cpk-in:hover{transform:scale(1.08)}`;
+function deco(i){if(!i.classList.contains('cpk-in')){i.classList.add('cpk-in');if(!i.title||!/色卡/.test(i.title))i.title=T('色卡：彩色铅笔 48 色、吸管、自选','Colours: 48 pencils, eyedropper, custom');i.addEventListener('input',()=>i.style.setProperty('--cur',i.value))}i.style.setProperty('--cur',i.value)}
+function decoAll(root){(root.querySelectorAll?root:document).querySelectorAll('input[type=color]').forEach(deco)}
+function initRing(){if(!document.getElementById('cpk-ring')){const st=document.createElement('style');st.id='cpk-ring';st.textContent=ringCss;document.head.appendChild(st)}decoAll(document);
+  new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;if(n.matches&&n.matches('input[type=color]'))deco(n);else if(n.querySelector&&n.querySelector('input[type=color]'))decoAll(n)}}).observe(document.body,{childList:true,subtree:true})}
+if(document.body)initRing();else document.addEventListener('DOMContentLoaded',initRing);
 /* 接管页面上的取色框 */
 document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest('input[type=color]');if(!i||i.dataset.native||i.closest('.cpk'))return;e.preventDefault();if(box&&target===i){close();return}open(i)},true);
 window.ColorPick={open,close,PENCILS};
