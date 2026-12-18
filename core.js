@@ -38,7 +38,10 @@ function photoObject(photoId,x,y,w,h,role,extra){return Object.assign({id:uid(),
 /* ---------- 文字 ---------- */
 function mdFont(o){return '"'+o.font+'", '+FONT_FALLBACK}
 function textRows(o,c){c=c||measure;return CardMd.layout(c,CardMd.parse(o.text),Math.max(20,o.w),o.size,o.lineHeight||1.25,String(o.weight||400),mdFont(o),{ls:o.ls||0})}
-function textFonts(o){const f=new Set([o.font]);String(o.text).replace(/<span[^>]*\sf="([^"]+)"/gi,(m,x)=>{if(FONT_OK.includes(x))f.add(x);return m});return[...f]}
+/* 本机字体（V9.4）：族名以 "ZM Local " 开头，只在这台电脑的浏览器里；这台电脑没有时自动退回默认字体 */
+const isLocalFont=f=>/^ZM Local [\w]+$/.test(String(f||''));
+const fontAllowed=f=>FONT_OK.includes(f)||isLocalFont(f);
+function textFonts(o){const f=new Set([o.font]);String(o.text).replace(/<span[^>]*\sf="([^"]+)"/gi,(m,x)=>{if(fontAllowed(x))f.add(x);return m});return[...f]}
 function textBlockHeight(o,c){return Math.max(o.size*(o.lineHeight||1.25),CardMd.height(textRows(o,c)))}
 function textInkWidth(o,c){return CardMd.width(textRows(o,c))}
 /* 单行最宽处正好铺满 w（不换行）时的字号 */
@@ -210,7 +213,7 @@ function validateProject(s){
     }
     if(o.type==='text'){
       if(typeof o.text!=='string'||o.text.length>100000||!Number.isFinite(o.size))bad('文字参数无效');
-      o.size=clamp(o.size,8,600);if(!FONT_OK.includes(o.font))o.font='V3 NotoSansSC';if(![400,600,700,900].includes(o.weight))o.weight=400;
+      o.size=clamp(o.size,8,600);if(!fontAllowed(o.font))o.font='V3 NotoSansSC';if(![400,600,700,900].includes(o.weight))o.weight=400;
       if(!['left','center','right'].includes(o.align))o.align='left';if(!HEX.test(o.color))o.color='#1a1a18';o.lineHeight=clamp(Number.isFinite(o.lineHeight)?o.lineHeight:1.25,.8,3);
       if(o.ls!==undefined)o.ls=Number.isFinite(o.ls)?clamp(o.ls,-.2,1.5):0;if(o.stroke!==undefined&&!HEX.test(o.stroke))delete o.stroke;if(o.strokeW!==undefined)o.strokeW=Number.isFinite(o.strokeW)?clamp(o.strokeW,0,.25):0;
       if(o.shadow!==undefined&&!SHADOWS[o.shadow])delete o.shadow;if(o.shadowColor!==undefined&&!HEX.test(o.shadowColor))delete o.shadowColor;

@@ -232,7 +232,9 @@ function textInspector(I,o){const P=pal(),ch=(k,v)=>{remember();o[k]=v;o.styled=
   I.append(h('div',{class:'row'},h('button',{class:'toggle',title:'也可以直接双击画布上的文字',onclick:()=>startTextEdit(o)},'在画布上编辑 · 选字改样式（双击文字）')));
   if(/<span/i.test(o.text))I.append(h('p',{class:'note',style:'margin:-6px 0 12px'},'这段文字里有局部样式（<span …> 标记）。在画布上编辑最直观；在这里改时别删掉标记。'));
   const fg={};FONT_LIST.forEach(f=>(fg[f[2]]=fg[f[2]]||[]).push(f));
-  const fs=h('select',{onchange:()=>{remember();o.font=fs.value;o.styled=true;document.fonts.load('40px "'+fs.value+'"','字Aa').then(()=>changed(true))}},...Object.keys(fg).map(g=>h('optgroup',{label:g},...fg[g].map(f=>h('option',{value:f[0],selected:o.font===f[0]},f[1])))));
+  const fs=h('select',{onchange:()=>{if(fs.value==='__lf'){fs.value=o.font;LocalFonts.openManager({onAdd:e=>{remember();o.font=e.family;o.styled=true;changed(true)}});return}remember();o.font=fs.value;o.styled=true;document.fonts.load('40px "'+fs.value+'"','字Aa').then(()=>changed(true))}},...Object.keys(fg).map(g=>h('optgroup',{label:g},...fg[g].map(f=>h('option',{value:f[0],selected:o.font===f[0]},f[1])))),
+    h('optgroup',{label:'本机字体'},h('option',{value:'__lf'},'＋ 导入 / 管理本机字体…')));
+  if(isLocalFont(o.font)&&!FONT_OK.includes(o.font))I.append(h('p',{class:'note',style:'margin:-6px 0 12px'},'这段文字用的本机字体不在这台电脑上，暂时用默认字体显示。'));
   I.append(row('字体',fs));
   I.append(rangeRow('字号','size'+o.id,8,600,1,()=>Math.round(o.size),v=>o.size=v,v=>Math.round(v)+' px'));
   I.append(row('粗细',seg([[400,'常规'],[600,'中粗'],[700,'粗'],[900,'特粗']],o.weight,v=>ch('weight',v))));
@@ -377,3 +379,11 @@ function toggleVertical(o){const ch=RT.parse(o.text);let out;
   if(o.vertical){out=ch.filter(c=>c.ch!=='\n');delete o.vertical}
   else{out=[];ch.filter(c=>c.ch!=='\n'&&c.ch.trim()).forEach((c,i)=>{if(i)out.push({ch:'\n',st:{}});out.push(c)});o.vertical=true;o.w=Math.max(40,Math.round(o.size*1.3));if(o.align!=='center')o.align='center'}
   o.text=RT.serialize(out);o.styled=true}
+
+/* 本机字体（V9.4）：导入后加进字体菜单的「本机字体」组 */
+LocalFonts.onChange(l=>{
+  for(let i=FONT_LIST.length-1;i>=0;i--)if(isLocalFont(FONT_LIST[i][0]))FONT_LIST.splice(i,1);
+  for(let i=FONT_OK.length-1;i>=0;i--)if(isLocalFont(FONT_OK[i]))FONT_OK.splice(i,1);
+  l.forEach(e=>{FONT_LIST.push([e.family,e.name,'本机字体']);FONT_OK.push(e.family);FONT_NAME[e.family]=e.name});
+  if(!TE.o)buildInspector();render()});
+LocalFonts.init();

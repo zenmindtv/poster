@@ -100,9 +100,12 @@ function teSyncBar(){const bar=TE.bar;if(!bar)return;const cs=teSel(),first=cs[0
 function teBuildBar(){const P=pal(),o=TE.o,keep=e=>e.preventDefault();
   const B=(t,label,title,fn,cls)=>h('button',{type:'button',class:'te-b'+(cls?' '+cls:''),'data-t':t||null,title,html:label,onmousedown:keep,onclick:fn});
   const groups={};FONT_LIST.forEach(f=>(groups[f[2]]=groups[f[2]]||[]).push(f));
-  const fs=h('select',{title:'选中文字的字体',onchange:()=>{const v=fs.value;if(v==='*')return;teApply(st=>{if(v)st.f=v;else delete st.f;return st});TE.box.focus()}},
+  const fs=h('select',{title:'选中文字的字体',onchange:()=>{const v=fs.value;if(v==='*')return;
+      if(v==='__lf'){fs.value='*';const keep=TE.lastSel;LocalFonts.openManager({onAdd:e=>{TE.lastSel=keep;teApply(st=>{st.f=e.family;return st})}});return}
+      teApply(st=>{if(v)st.f=v;else delete st.f;return st});TE.box.focus()}},
     h('option',{value:'*',disabled:true,hidden:true},'（混合）'),h('option',{value:''},'跟随文字块'),
-    ...Object.keys(groups).map(g=>h('optgroup',{label:g},...groups[g].map(f=>h('option',{value:f[0]},f[1])))));
+    ...Object.keys(groups).map(g=>h('optgroup',{label:g},...groups[g].map(f=>h('option',{value:f[0]},f[1])))),
+    h('optgroup',{label:'本机字体'},h('option',{value:'__lf'},'＋ 导入 / 管理本机字体…')));
   const cols=[...new Set([P.ink,P.accent,P.muted,P.bg,'#ffffff','#1a1a18','#c8432b','#2c64c9'])];
   const ci=h('input',{type:'color',title:'自选颜色',value:HEX.test(o.color)?o.color:'#000000',onmousedown:()=>{TE.keepSel=TE.lastSel},oninput:()=>{if(TE.keepSel)TE.lastSel=TE.keepSel;teApply(st=>{st.c=ci.value;return st})}});
   return h('div',{class:'te-bar',onmousedown:e=>{if(e.target.tagName!=='SELECT'&&e.target.tagName!=='INPUT'&&e.target.tagName!=='OPTION')e.preventDefault()}},
